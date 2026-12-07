@@ -1,0 +1,80 @@
+// Entry point. Picks a page from the URL:
+//   /#v1~name~…  → a mixtape link: your friend's view
+//   /            → intro → the editor (Case → World → Preview → Send)
+//   /?skipintro  → straight into a new mixtape (handy while developing)
+//   /?rig        → Phase 2 case rig animation test
+//   /?debug      → Phase 1 chrome kit gallery + GLB inspector
+import './styles/chrome.css';
+import './styles/app.css';
+import './styles/flow.css';
+import { mountBackdrop, h } from './ui/components.js';
+import { mountTopbar } from './ui/topbar.js';
+import { createStage } from './three/stage.js';
+import { parseHash, decompress } from './tape/tape.js';
+import { readDraft, clearDraft } from './tape/draft.js';
+
+mountBackdrop();
+const app = document.getElementById('app');
+const stage = createStage(document.getElementById('viewport'));
+const { stepper, meter, status } = mountTopbar(app);
+const params = new URLSearchParams(location.search);
+const home = `${location.origin}${location.pathname}`;
+
+// opening a different mixtape link in the same tab
+window.addEventListener('hashchange', () => location.reload());
+
+const link = parseHash(location.hash);
+
+if (params.has('debug')) {
+  const { mountDebug } = await import('./pages/debug.js');
+  mountDebug({ app, stage, status, params });
+} else if (params.has('rig')) {
+  const { mountRigPage } = await import('./pages/rig.js');
+  mountRigPage({ app, stage, status, params });
+} else if (link) {
+  // ---------- your friend's view ----------
+  document.body.classList.add('friend');
+  if (link.error) {
+    document.body.append(h('div', { class: 'intro' }, h('div', { class: 'intro__inner' },
+      h('h1', { class: 'intro__title' }, 'cd-r 4 u'),
+      h('p', { class: 'intro__tag' }, link.error === 'newer'
+        ? 'This mixtape was made with a newer version. Try reloading the page.'
+        : 'This mixtape link looks broken or cut off. Ask your friend to copy it again.'),
+      h('div', { class: 'intro__btns' }, h('a', { class: 'c-btn c-btn--blue intro__btn', href: home }, 'Burn your own')))));
+  } else {
+    const { mountEditor } = await import('./pages/editor.js');
+    const ed = await mountEditor({ app, stage, status, params, friend: true });
+    await ed.loadTape(link.data);
+    ed.setStep('preview');
+    const replay = h('button', { class: 'made-with made-with--replay', type: 'button' }, '↺ play it again');
+    replay.addEventListener('click', () => ed.replay());
+    document.body.append(replay, h('a', { class: 'made-with', href: home }, 'made with cd-r 4 u · burn your own →'));
+  }
+} else {
+  // ---------- intro → editor ----------
+  const fresh = params.has('skipintro') || sessionStorage.getItem('cdr4u:fresh') === '1';
+  sessionStorage.removeItem('cdr4u:fresh');
+  const draft = fresh ? null : readDraft();
+  const { mountIntro } = await import('./pages/intro.js');
+  const intro = fresh ? null : mountIntro({ draft, stage, glass: params.get('glass') === 'lite' ? 'lite' : 'physical' });
+  const { mountEditor } = await import('./pages/editor.js');
+  const ed = await mountEditor({
+    app, stage, status, params, stepper, meter,
+    onNew: () => { // "Make another mixtape": clear everything and start over, skipping the intro
+      clearDraft();
+      sessionStorage.setItem('cdr4u:fresh', '1');
+      location.href = home;
+    },
+  });
+  if (intro) {
+    intro.ready();
+    const choice = await intro.choice;
+    if (choice === 'continue' && draft) {
+      const data = decompress(draft.d);
+      if (data) await ed.loadTape(data);
+    } else clearDraft();
+    intro.close();
+    ed.resume(); // give the camera and layout back to the editor
+  } else if (fresh) clearDraft();
+  ed.startAutosave();
+}

@@ -1,0 +1,300 @@
+/* =====================================================================
+   CHROME KIT — shared Y2K skinned-desktop components
+   Everything is CSS gradients + shadows (no images) so it stays crisp.
+   Components: .c-panel  .c-btn  .c-slider  .c-toggle  .c-tabs  .c-lcd
+   ===================================================================== */
+
+:root {
+  /* type */
+  --font-ui: 'Michroma', 'Eurostile', 'Arial Black', sans-serif;      /* wide technical sans */
+  --font-mono: 'Share Tech Mono', 'Menlo', 'Consolas', monospace;     /* readouts */
+  --font-pixel: 'Silkscreen', 'Share Tech Mono', monospace;           /* tiny LCD labels */
+
+  /* metal palette */
+  --steel-0: #fbfcfd;
+  --steel-1: #e3e7eb;
+  --steel-2: #c4cad1;
+  --steel-3: #9aa2ab;
+  --steel-4: #6c747e;
+  --steel-5: #3d434b;
+  --ink: #1d2127;
+
+  /* rare accents */
+  --blue-hi: #d8f0ff;
+  --blue: #5fb4f0;
+  --blue-deep: #1d5f9e;
+  --mint-hi: #f0fff6;
+  --mint: #a6e8c4;
+  --mint-deep: #3e8d68;
+
+  /* LCD */
+  --lcd-bg: #b9cdbf;
+  --lcd-ink: #17301f;
+  --lcd-glow: rgba(214, 255, 226, 0.55);
+
+  /* reusable surfaces */
+  --chrome-liquid: linear-gradient(180deg,
+      var(--steel-0) 0%, var(--steel-1) 30%, var(--steel-2) 58%,
+      var(--steel-4) 64%, var(--steel-2) 74%, var(--steel-0) 94%, var(--steel-2) 100%);
+  --chrome-soft: linear-gradient(180deg, #ffffff 0%, var(--steel-1) 45%, var(--steel-2) 55%, #f4f6f8 100%);
+  --brushed: repeating-linear-gradient(90deg,
+      rgba(255,255,255,0.0) 0px, rgba(255,255,255,0.35) 1px,
+      rgba(0,0,0,0.035) 2px, rgba(255,255,255,0.0) 3px);
+  --bevel-out: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,0,0,0.25),
+               0 1px 2px rgba(0,0,0,0.35), 0 6px 14px -6px rgba(0,0,0,0.45);
+  --bevel-in: inset 0 2px 4px rgba(0,0,0,0.45), inset 0 -1px 0 rgba(255,255,255,0.8),
+              0 1px 0 rgba(255,255,255,0.7);
+}
+
+/* ---------------------------------------------------------------------
+   PANEL — WindowBlinds/Winamp-style skin with capsule ends + rivets
+   --------------------------------------------------------------------- */
+.c-panel {
+  position: relative;
+  padding: 44px 18px 18px;
+  border-radius: 28px 28px 22px 22px;
+  background: var(--brushed), linear-gradient(170deg, #f7f9fb 0%, var(--steel-1) 35%, var(--steel-2) 70%, #e9edf0 100%);
+  box-shadow:
+    inset 0 1px 0 #fff, inset 0 -2px 3px rgba(0,0,0,0.2),
+    inset 0 0 0 1px rgba(255,255,255,0.6),
+    0 0 0 1px rgba(40,46,54,0.55),
+    0 18px 40px -12px rgba(0,0,0,0.55);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+.c-panel--glass {
+  background: linear-gradient(170deg, rgba(255,255,255,0.55), rgba(200,210,220,0.25));
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+/* title capsule (the "skin" grip) */
+.c-panel__title {
+  position: absolute; left: 14px; right: 14px; top: 9px; height: 24px;
+  display: flex; align-items: center; gap: 8px; padding: 0 12px 0 30px;
+  border-radius: 999px;
+  background: var(--chrome-soft);
+  box-shadow: var(--bevel-out);
+  font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--steel-5); text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+  user-select: none; white-space: nowrap; overflow: hidden;
+}
+.c-panel__title::before { /* little jewel LED on the grip */
+  content: ''; position: absolute; left: 9px; top: 6px; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, var(--mint) 40%, var(--mint-deep) 100%);
+  box-shadow: 0 0 6px var(--mint), inset 0 -1px 2px rgba(0,0,0,0.4);
+}
+.c-panel__title .grip { flex: 1; height: 6px; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,0.25) 0 1px, rgba(255,255,255,0.9) 1px 3px); opacity: .55; }
+/* rivets at the four corners */
+.c-rivets::before, .c-rivets::after,
+.c-rivets > .rivet-b::before, .c-rivets > .rivet-b::after {
+  content: ''; position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 20%, var(--steel-3) 55%, var(--steel-5) 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.8), inset 0 -1px 1px rgba(0,0,0,0.35);
+}
+.c-rivets::before { left: 10px; bottom: 10px; }
+.c-rivets::after  { right: 10px; bottom: 10px; }
+.c-rivets > .rivet-b { position: absolute; inset: 0; pointer-events: none; }
+.c-rivets > .rivet-b::before { left: 10px; top: 40px; }
+.c-rivets > .rivet-b::after  { right: 10px; top: 40px; }
+
+.c-inset { /* a recessed well inside a panel */
+  border-radius: 14px; padding: 10px;
+  background: linear-gradient(180deg, var(--steel-2), var(--steel-1));
+  box-shadow: var(--bevel-in);
+}
+.c-label {
+  font-family: var(--font-ui); font-size: 8.5px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--steel-5); text-shadow: 0 1px 0 rgba(255,255,255,0.85);
+}
+
+/* ---------------------------------------------------------------------
+   BUTTON — glossy pill
+   --------------------------------------------------------------------- */
+.c-btn {
+  --btn-face: var(--chrome-soft);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 32px; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer;
+  font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--steel-5); text-shadow: 0 1px 0 rgba(255,255,255,0.9);
+  background: var(--btn-face);
+  box-shadow: var(--bevel-out), 0 0 0 1px rgba(40,46,54,0.45);
+  transition: transform .08s ease, box-shadow .12s ease, filter .12s ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.c-btn::after { /* gloss lens on the top half */
+  content: ''; position: absolute; left: 8px; right: 8px; top: 2px; height: 45%;
+  border-radius: 999px 999px 40% 40% / 999px 999px 100% 100%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.05));
+  pointer-events: none;
+}
+.c-btn:hover { filter: brightness(1.05) saturate(1.1); }
+.c-btn:active, .c-btn[aria-pressed='true'] {
+  transform: translateY(1px);
+  box-shadow: var(--bevel-in), 0 0 0 1px rgba(40,46,54,0.5);
+}
+.c-btn:active::after, .c-btn[aria-pressed='true']::after { opacity: .45; }
+.c-btn:disabled { cursor: not-allowed; filter: grayscale(1) opacity(.55); }
+.c-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+.c-btn--blue {
+  --btn-face: linear-gradient(180deg, var(--blue-hi) 0%, var(--blue) 48%, var(--blue-deep) 52%, #7cc6f7 100%);
+  color: #fff; text-shadow: 0 -1px 0 rgba(0,40,80,0.6);
+}
+.c-btn--mint {
+  --btn-face: linear-gradient(180deg, var(--mint-hi) 0%, var(--mint) 48%, var(--mint-deep) 52%, #b9f2d3 100%);
+  color: #0f3324; text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+}
+.c-btn--big { height: 44px; padding: 0 26px; font-size: 11px; }
+.c-btn--sm  { height: 24px; padding: 0 12px; font-size: 8px; }
+.c-btn--round { width: 44px; height: 44px; padding: 0; }
+.c-btn--round::after { left: 7px; right: 7px; height: 42%; }
+.c-btn svg { position: relative; z-index: 1; }
+
+/* ---------------------------------------------------------------------
+   SLIDER — inset groove + liquid chrome knob
+   --------------------------------------------------------------------- */
+.c-slider { display: grid; gap: 6px; }
+.c-slider__row { display: flex; align-items: center; gap: 10px; }
+.c-slider input[type='range'] {
+  -webkit-appearance: none; appearance: none; flex: 1; height: 22px; background: transparent; margin: 0; cursor: pointer;
+  touch-action: none;
+}
+.c-slider input[type='range']::-webkit-slider-runnable-track {
+  height: 8px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue) 0 var(--fill, 50%), var(--steel-3) var(--fill, 50%));
+  box-shadow: var(--bevel-in);
+}
+.c-slider input[type='range']::-moz-range-track {
+  height: 8px; border-radius: 999px; background: var(--steel-3); box-shadow: var(--bevel-in);
+}
+.c-slider input[type='range']::-moz-range-progress { height: 8px; border-radius: 999px; background: var(--blue); }
+.c-slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff 0 12%, var(--steel-1) 30%, var(--steel-4) 72%, var(--steel-2) 100%);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.45), inset 0 -2px 3px rgba(0,0,0,0.3), 0 0 0 1px rgba(40,46,54,0.5);
+}
+.c-slider input[type='range']::-moz-range-thumb {
+  width: 22px; height: 22px; border: 0; border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff 0 12%, var(--steel-1) 30%, var(--steel-4) 72%, var(--steel-2) 100%);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.45), inset 0 -2px 3px rgba(0,0,0,0.3), 0 0 0 1px rgba(40,46,54,0.5);
+}
+
+/* ---------------------------------------------------------------------
+   TOGGLE — capsule switch (big variant = CASE / WORLD mode switch)
+   --------------------------------------------------------------------- */
+.c-toggle {
+  position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  align-items: center; height: 30px; padding: 3px; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg, var(--steel-3), var(--steel-1));
+  box-shadow: var(--bevel-in), 0 0 0 1px rgba(40,46,54,0.45);
+  font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+.c-toggle__opt { position: relative; z-index: 2; padding: 0 14px; text-align: center; color: var(--steel-4); transition: color .2s; }
+.c-toggle__knob {
+  position: absolute; z-index: 1; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--steel-1) 50%, #d5dade 80%, #f2f4f6 100%); box-shadow: var(--bevel-out); /* smooth: no band through the label */
+  transition: transform .28s cubic-bezier(.3,1.4,.5,1);
+}
+.c-toggle[aria-checked='true'] .c-toggle__knob { transform: translateX(100%); }
+/* children are: knob, option A, option B — so the options are nth-child(2) and (3) */
+.c-toggle[aria-checked='false'] .c-toggle__opt:nth-child(2),
+.c-toggle[aria-checked='true'] .c-toggle__opt:nth-child(3) { color: var(--ink); text-shadow: 0 1px 0 rgba(255,255,255,0.9); }
+.c-toggle--big { height: 48px; padding: 4px; font-size: 11px; }
+.c-toggle--big .c-toggle__opt { padding: 0 26px; }
+.c-toggle--big .c-toggle__knob { top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); }
+.c-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+/* small on/off switch */
+.c-switch { width: 46px; height: 24px; grid-auto-columns: auto; }
+.c-switch .c-toggle__knob { width: 18px; }
+.c-switch[aria-checked='true'] { background: linear-gradient(180deg, var(--blue-deep), var(--blue)); }
+.c-switch[aria-checked='true'] .c-toggle__knob { transform: translateX(22px); }
+
+/* ---------------------------------------------------------------------
+   TABS — segmented chrome strip
+   --------------------------------------------------------------------- */
+.c-tabs {
+  display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 14px;
+  background: linear-gradient(180deg, var(--steel-3), var(--steel-2)); box-shadow: var(--bevel-in);
+}
+.c-tab {
+  border: 0; cursor: pointer; padding: 7px 12px; border-radius: 11px;
+  font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--steel-5); background: transparent; text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+}
+.c-tab:hover { background: rgba(255,255,255,0.35); }
+.c-tab[aria-selected='true'] { background: var(--chrome-soft); box-shadow: var(--bevel-out); color: var(--ink); }
+.c-tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+/* ---------------------------------------------------------------------
+   LCD — inset readout with scanlines and a faint glow
+   --------------------------------------------------------------------- */
+.c-lcd {
+  position: relative; overflow: hidden; padding: 8px 10px; border-radius: 8px;
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.25; color: var(--lcd-ink);
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 30% 20%, #d4e6d8 0%, var(--lcd-bg) 60%, #9db4a4 100%);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.5), inset 0 0 14px var(--lcd-glow), 0 1px 0 rgba(255,255,255,0.8),
+              0 0 0 1px rgba(40,46,54,0.55);
+  text-shadow: 0 0 1px rgba(23,48,31,0.5), 1px 1px 0 rgba(23,48,31,0.12);
+}
+.c-lcd--dark { --lcd-ink: #bff5d4;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 3px),
+              radial-gradient(120% 90% at 30% 20%, #23302a 0%, #121915 70%);
+  text-shadow: 0 0 6px rgba(150,255,190,0.55);
+}
+.c-lcd__label { font-family: var(--font-pixel); font-size: 8px; letter-spacing: .08em; opacity: .7; text-transform: uppercase; }
+.c-lcd__big { font-size: 26px; letter-spacing: 0.04em; }
+.c-lcd pre { margin: 0; font: inherit; white-space: pre; }
+
+/* ---------------------------------------------------------------------
+   Backdrop — blurry, grainy monochrome "photo" made of gradients + noise
+   --------------------------------------------------------------------- */
+.c-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #8d9298; }
+.c-backdrop__blur {
+  position: absolute; inset: -10%; filter: blur(38px) grayscale(1) contrast(1.15);
+  background:
+    radial-gradient(28% 34% at 22% 30%, #f4f6f8 0%, transparent 70%),
+    radial-gradient(24% 40% at 78% 22%, #2a2e33 0%, transparent 72%),
+    radial-gradient(40% 30% at 64% 78%, #dde2e6 0%, transparent 70%),
+    radial-gradient(30% 26% at 12% 84%, #3c4248 0%, transparent 70%),
+    linear-gradient(160deg, #b8bec4, #6d737a);
+}
+.c-backdrop__grain {
+  position: absolute; inset: 0; opacity: .32; mix-blend-mode: overlay; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------------------------------------------------------------------
+   INPUT / SELECT — recessed LCD-ish field
+   --------------------------------------------------------------------- */
+.c-input {
+  width: 100%; height: 32px; padding: 0 12px; border: 0; border-radius: 10px;
+  font-family: var(--font-mono); font-size: 14px; color: var(--lcd-ink);
+  background: radial-gradient(120% 90% at 30% 20%, #e4efe7 0%, var(--lcd-bg) 70%);
+  box-shadow: var(--bevel-in), 0 0 0 1px rgba(40,46,54,0.45);
+}
+.c-input:focus { outline: 2px solid var(--blue); outline-offset: 2px; }
+select.c-input { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 30px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--lcd-ink) 50%), linear-gradient(135deg, var(--lcd-ink) 50%, transparent 50%),
+    radial-gradient(120% 90% at 30% 20%, #e4efe7 0%, var(--lcd-bg) 70%);
+  background-position: calc(100% - 16px) 14px, calc(100% - 11px) 14px, 0 0;
+  background-size: 5px 5px, 5px 5px, 100% 100%; background-repeat: no-repeat; }
+
+/* ---------------------------------------------------------------------
+   SWATCHES — glossy colour beads
+   --------------------------------------------------------------------- */
+.c-swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.c-swatch {
+  position: relative; width: 24px; height: 24px; border: 0; border-radius: 50%; cursor: pointer; padding: 0;
+  background: var(--sw, #000);
+  box-shadow: inset 0 -3px 5px rgba(0,0,0,0.35), inset 0 2px 2px rgba(255,255,255,0.5), 0 0 0 1px rgba(40,46,54,0.55), 0 2px 3px rgba(0,0,0,0.3);
+}
+.c-swatch::after { content: ''; position: absolute; left: 5px; top: 3px; width: 10px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.65); }
+.c-swatch[aria-pressed='true'] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue), inset 0 -3px 5px rgba(0,0,0,0.35); }
+.c-swatch--custom { overflow: hidden;
+  background: conic-gradient(#ff5f6d, #ffc371, #f9f871, #7ee8a2, #5fb4f0, #a78bfa, #ff5f6d); }
+.c-swatch--custom input { position: absolute; inset: -6px; opacity: 0; cursor: pointer; width: 40px; height: 40px; }
