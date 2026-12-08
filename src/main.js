@@ -12,6 +12,12 @@ import { mountTopbar } from './ui/topbar.js';
 import { createStage } from './three/stage.js';
 import { parseHash, decompress } from './tape/tape.js';
 import { readDraft, clearDraft } from './tape/draft.js';
+import { mountDesktopGate } from './gate.js';
+import './styles/intro-player.css';
+
+// Desktop only: on phones and tablets the "only available on desktop" screen is all there is,
+// so stop here (this promise never resolves, so nothing below runs).
+if (mountDesktopGate()) await new Promise(() => {});
 
 mountBackdrop();
 const app = document.getElementById('app');

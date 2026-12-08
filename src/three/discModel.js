@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import * as M from './materials.js';
 import { DISC, MM } from './caseRig.js';
 
-/** The printed label: the cd-r 4 u brand on white lacquer (drawn on a canvas). */
-export function introLabelTexture() {
+/** The printed label: the cd 4 u logo (an image, when given) on white lacquer (drawn on a canvas). */
+export function introLabelTexture(logo = null) {
   const S = 1024;
   const c = document.createElement('canvas');
   c.width = c.height = S;
@@ -22,15 +22,13 @@ export function introLabelTexture() {
   // thin rings, like a CD-R print
   g.strokeStyle = 'rgba(29,95,158,.55)';
   for (const [mm, w] of [[57.5, 3], [55.5, 1.2], [21, 1.2]]) { g.lineWidth = w; g.beginPath(); g.arc(cx, cx, r(mm), 0, Math.PI * 2); g.stroke(); }
-  // brand
+  // brand: the cd 4 u logo across the top half
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillStyle = '#1d2127';
-  g.font = `${r(11)}px "Michroma", sans-serif`;
-  g.fillText('cd-r 4 u', cx, cx - r(33));
-  g.font = `${r(3.1)}px "Michroma", sans-serif`;
-  g.fillStyle = '#1d5f9e';
-  g.fillText('B U R N   A   C D   F O R   A   F R I E N D', cx, cx - r(24.5));
+  if (logo) {
+    const w = r(62), hgt = (w * logo.naturalHeight) / logo.naturalWidth;
+    g.drawImage(logo, cx - w / 2, cx - r(33) - hgt / 2, w, hgt);
+  }
   // writing lines, like the ones you fill in with a marker
   g.strokeStyle = 'rgba(29,33,39,.25)';
   g.lineWidth = 2;
