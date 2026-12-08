@@ -22,6 +22,9 @@
 .ip-light { position: absolute; pointer-events: none; opacity: 0; transition: opacity .18s ease, transform .12s ease, filter .15s ease; }
 .ip-light.is-hover { opacity: 1; }
 .ip-layer.is-down, .ip-light.is-down { transform: translateY(.07%); filter: brightness(.85); }
+/* the dial's ring + arrows step aside while the dial's lit version shows */
+.ip-layer { transition: transform .12s ease, filter .15s ease, opacity .18s ease; }
+.ip-hide-on-hover.is-hover { opacity: 0; }
 /* nothing to continue: dim */
 .ip-dim { filter: brightness(.45) saturate(.35); }
 

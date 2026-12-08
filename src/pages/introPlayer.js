@@ -10,7 +10,8 @@
 //   front layer
 //     frame.webp       the frame, with its shadow falling on the disc
 //     spin-left/right  the side spin buttons (on top of the frame)
-//     top.webp         dial ring + arrows, CD4U, the big ring and the two bubbles
+//     dial-ring.webp   the dial's ring + arrows (hidden while the dial is hovered, so only its lit version shows)
+//     top.webp         CD4U, the big ring and the two bubbles
 //     bar-text.webp    "continue where i left off"
 //     round.webp       the round continue button, ring.webp its silver ring
 //     text.svg         "about" and "how it works" (live text in Michroma)
@@ -27,6 +28,7 @@ export const introAsset = (name) => `${BASE}${name}`;
 const BOX = {
   disc: [450, 242, 232, 232], // the screen's circle: centre (566, 358), radius ≈ 126
   dial: [851.5, 241.8, 128, 128],
+  dialLight: [850.55, 240.8, 132.7, 132.7], // the lit dial, scaled so its rings line up with the normal dial's
   spinMid: [778.4, 180.6, 30.7, 30.7],
   spinLeft: [738.5, 199.8, 20.5, 20.5], // moved 1.6 right, 1.5 down from the file to sit in its socket
   spinRight: [826.1, 203.5, 20.5, 20.5],
@@ -45,9 +47,10 @@ const img = (name, cls = 'ip-layer') => h('img', { src: introAsset(name), alt: '
 const light = (name, box) => place(img(name, 'ip-light'), box);
 
 /** A clickable spot: an invisible <button> over the artwork. parts = images that press / dim, glow = hover image. */
-function hitArea(box, label, { parts = [], glow = null, pill = false } = {}) {
+function hitArea(box, label, { parts = [], glow = null, hide = [], pill = false } = {}) {
   const hit = place(h('button', { class: `ip-hit${pill ? ' ip-hit--pill' : ''}`, type: 'button', 'aria-label': label, title: label }), box);
-  const set = (cls, on) => { for (const el of [...parts, glow]) el?.classList.toggle(cls, on); };
+  const set = (cls, on) => { for (const el of [...parts, glow, ...hide]) el?.classList.toggle(cls, on); };
+  for (const el of hide) el.classList.add('ip-hide-on-hover');
   hit.addEventListener('pointerenter', () => { if (!hit.disabled) set('is-hover', true); });
   hit.addEventListener('pointerleave', () => { set('is-hover', false); set('is-down', false); });
   hit.addEventListener('focus', () => { if (hit.matches(':focus-visible')) set('is-hover', true); });
@@ -62,15 +65,16 @@ export function buildPlayer({ draft }) {
   const barBase = img('bar-base.webp'), barText = img('bar-text.webp');
   const spinMid = img('spin-mid.webp'), spinLeft = img('spin-left.webp'), spinRight = img('spin-right.webp');
   const round = img('round.webp');
+  const dialRing = img('dial-ring.webp');
   const glow = {
     spinMid: light('blue-hi.webp', BOX.spinMid), spinLeft: light('blue-hi.webp', BOX.spinLeft), spinRight: light('blue-hi.webp', BOX.spinRight),
-    dial: light('dial-hi.webp', BOX.dial), bar: light('bar-hi.webp', BOX.bar), round: light('round-hi.webp', BOX.round),
+    dial: light('dial-hi.webp', BOX.dialLight), bar: light('bar-hi.webp', BOX.bar), round: light('round-hi.webp', BOX.round),
   };
   const text = h('div', { class: 'ip-text-wrap' });
   fetch(introAsset('text.svg')).then((r) => r.text()).then((svg) => { text.innerHTML = svg; }).catch(() => {});
 
   // hit areas
-  const dial = hitArea(BOX.dial, 'Burn a new mixtape', { glow: glow.dial });
+  const dial = hitArea(BOX.dial, 'Burn a new mixtape', { glow: glow.dial, hide: [dialRing] });
   const spins = [
     { kind: 'spin', el: hitArea(BOX.spinMid, 'Spin', { parts: [spinMid], glow: glow.spinMid }) },
     { kind: 'flip', el: hitArea(BOX.spinLeft, 'Flip', { parts: [spinLeft], glow: glow.spinLeft }) },
@@ -89,7 +93,7 @@ export function buildPlayer({ draft }) {
   const back = h('div', { class: 'ip' }, img('back.webp'), glow.dial, barBase, spinMid, glow.spinMid);
   const front = h('div', { class: 'ip' },
     img('frame.webp'), spinLeft, glow.spinLeft, spinRight, glow.spinRight,
-    img('top.webp'), barText, glow.bar,
+    dialRing, img('top.webp'), barText, glow.bar,
     round, glow.round, img('ring.webp'), text,
     spot, dial, ...spins.map((s) => s.el), bar, roundHit);
 
