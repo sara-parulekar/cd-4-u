@@ -15,28 +15,29 @@
 }
 .ip img { display: block; user-select: none; -webkit-user-drag: none; }
 .ip-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ip-part { position: absolute; }
+.ip-part { position: absolute; pointer-events: none; }
 
 /* the disc's drag area */
 .ip .ip-spot { position: absolute; margin: 0; aspect-ratio: auto; border-radius: 50%; pointer-events: auto; }
 
-/* buttons: default image, lighter image fades in on hover / keyboard focus */
-.ip-btn {
-  position: absolute; padding: 0; border: 0; background: none; border-radius: 50%;
-  cursor: pointer; pointer-events: auto; transition: transform .12s ease, filter .15s ease;
-}
-.ip-btn img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ip-btn__light { opacity: 0; transition: opacity .18s ease; }
-.ip-btn:hover:not(:disabled) .ip-btn__light,
-.ip-btn:focus-visible .ip-btn__light { opacity: 1; }
-.ip-btn:active:not(:disabled) { transform: translateY(1px) scale(.985); filter: brightness(.85); }
-.ip-btn:focus-visible { outline: 2px solid rgba(190, 225, 255, .9); outline-offset: 2px; }
-.ip-btn:disabled { cursor: progress; }
-/* the continue bar is a long pill, not a circle */
-.ip-btn--pill { border-radius: 999px; }
+/* buttons: the artwork sits in the back layer (under the frame); an invisible hit area sits in
+   front. Hover / keyboard focus fades in the lighter image, pressing nudges it down. */
+.ip-art { position: absolute; pointer-events: none; transition: transform .12s ease, filter .15s ease; }
+.ip-art img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ip-art__light { opacity: 0; transition: opacity .18s ease; }
+.ip-art.is-hover .ip-art__light { opacity: 1; }
+.ip-art.is-down { transform: translateY(1px) scale(.985); filter: brightness(.85); }
+.ip-art--dim { filter: brightness(.45) saturate(.35); }
 
-/* nothing to continue: dim and inert */
-.ip-btn--dim { filter: brightness(.45) saturate(.35); pointer-events: none; cursor: default; }
+.ip-hit {
+  position: absolute; padding: 0; border: 0; background: none; border-radius: 50%;
+  cursor: pointer; pointer-events: auto;
+}
+.ip-hit--pill { border-radius: 999px; }
+.ip-hit:disabled { cursor: progress; }
+.ip-hit:focus-visible { outline: 2px solid rgba(190, 225, 255, .9); outline-offset: 2px; }
+/* nothing to continue: inert */
+.ip-hit--off { pointer-events: none; cursor: default; }
 
 /* only available on desktop (see gate.js) */
 .desktop-only {

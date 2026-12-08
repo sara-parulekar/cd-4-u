@@ -1,23 +1,23 @@
-// The intro screen: Sara's media player (pages/introPlayer.js) with a real 3D disc in its screen.
+// The intro screen: Sara's media player (pages/introPlayer.js) with a real 3D silver disc in its round recess.
 //  - the big dial starts a new mixtape
 //  - the continue bar and the small round button open the unsent mixtape (dim when there isn't one)
 //  - the three small buttons at the top spin the disc three different ways
 //  - dragging the disc spins it by hand
 //
 // The disc is drawn by the app's one three.js stage (no second WebGL context): while the
-// intro is up the canvas sits between the player's back layer (background + screen) and its
-// front layer (body + buttons), the camera only sees the intro layer, and the disc is placed
-// over the drag area in the screen.
+// intro is up the canvas sits between the player's back layer (background + body) and its
+// front layer (buttons), the camera only sees the intro layer, and the disc is placed over the
+// drag area in the round recess.
 import { h } from '../ui/components.js';
-import { createDiscModel, introLabelTexture } from '../three/discModel.js';
-import { buildPlayer, introAsset } from './introPlayer.js';
+import { createDiscModel } from '../three/discModel.js';
+import { buildPlayer } from './introPlayer.js';
 import { ease } from '../lib/tween.js';
 import '../styles/intro-player.css';
 
 const LAYER = 7; // camera layer for the intro disc (the case lives on layer 0)
 const CAM_Z = 6.4;
 const TAU = Math.PI * 2;
-const REST_PITCH = 0.18;
+const REST_PITCH = 0; // face-on, sitting in the round recess
 
 export function mountIntro({ draft, stage, glass }) {
   let resolve;
@@ -37,28 +37,17 @@ export function mountIntro({ draft, stage, glass }) {
 
   // ---------- the 3D disc ----------
   const { THREE, camera, controls } = stage;
-  const logo = new Image();
-  const disc = createDiscModel({ glass, labelMap: introLabelTexture() });
-  const relabel = () => {
-    const mat = disc.platter.children[0].material;
-    const old = mat.map;
-    mat.map = introLabelTexture(logo.complete && logo.naturalWidth ? logo : null);
-    mat.needsUpdate = true;
-    old?.dispose();
-  };
-  logo.onload = relabel;
-  logo.src = introAsset('cd4u.png');
-  document.fonts?.ready.then(relabel);
+  const disc = createDiscModel({ glass, silver: true, tint: 0x7c93ba }); // silver-blue on both sides, no label
   disc.group.traverse((o) => o.layers.set(LAYER));
   stage.scene.add(disc.group);
   const savedLayers = camera.layers.mask;
   camera.layers.set(LAYER);
   controls.enabled = false;
 
-  // orientation: drag turns the whole disc; idle it turns slowly so both sides show
+  // orientation: drag turns the whole disc; left alone it settles face-on in the recess
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let yaw = -0.35, pitch = REST_PITCH, vYaw = reduce ? 0 : 0.35, vPitch = 0;
-  const IDLE = reduce ? 0 : 0.35; // rad/s
+  let yaw = 0, pitch = REST_PITCH, vYaw = 0, vPitch = 0;
+  const IDLE = 0;
   let dragging = false, last = null;
   spot.addEventListener('pointerdown', (e) => {
     endTrick();
@@ -83,12 +72,11 @@ export function mountIntro({ draft, stage, glass }) {
   spot.addEventListener('pointercancel', up);
 
   // ---------- the three spins ----------
-  // spin:   turns to face you and spins fast on its own axis, like it's playing, then slows down
+  // spin:   spins round fast like a coin on a table, then slows down
   // flip:   tumbles end over end twice
   // wobble: rocks around its rim like a coin settling on a table
-  const TRICKS = { spin: 2.6, flip: 1.5, wobble: 3.2 }; // seconds
+  const TRICKS = { spin: 2.4, flip: 1.5, wobble: 3.2 }; // seconds
   let trick = null; // { kind, t, yaw0, pitch0 }
-  let spinBoost = 0; // extra platter speed (rad/s), decays
   let roll = 0; // extra tilt for the wobble
   function startTrick(kind) {
     if (reduce) return;
@@ -111,11 +99,9 @@ export function mountIntro({ draft, stage, glass }) {
     const { kind, t } = trick;
     const k = Math.min(1, t / TRICKS[kind]);
     if (kind === 'spin') {
-      // swing round to face the camera, spin hard, ease back
-      const face = ease.inOutCubic(Math.min(1, t / 0.5));
-      yaw = trick.yaw0 + (Math.round(trick.yaw0 / TAU) * TAU - trick.yaw0) * face;
-      pitch = trick.pitch0 + (0 - trick.pitch0) * face;
-      spinBoost = 26 * (1 - ease.inCubic(k));
+      // four turns round the vertical axis, fast then slowing
+      yaw = trick.yaw0 + ease.outCubic(k) * 4 * TAU;
+      pitch = trick.pitch0 * (1 - k);
     } else if (kind === 'flip') {
       pitch = trick.pitch0 + ease.inOutCubic(k) * 2 * TAU;
       yaw += 0.2 * dt;
@@ -136,27 +122,34 @@ export function mountIntro({ draft, stage, glass }) {
     camera.clearViewOffset();
     if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
     controls.target.set(0, 0, 0);
-    // place + size the disc over the drag area in the screen
+    // place + size the disc over the drag area in the recess. The disc stays at the origin and
+    // the view is shifted instead, so the camera looks straight at it (seen off to the side, its
+    // perspective made it look off-centre in the round recess).
     const r = spot.getBoundingClientRect();
     const cr = stage.renderer.domElement.getBoundingClientRect();
     if (r.width && cr.height) {
       const vis = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const k = vis / cr.height; // world units per css px
-      disc.group.position.set((r.left + r.width / 2 - cr.left - cr.width / 2) * k, -(r.top + r.height / 2 - cr.top - cr.height / 2) * k, 0);
+      const sx = r.left + r.width / 2 - cr.left, sy = r.top + r.height / 2 - cr.top;
+      camera.setViewOffset(cr.width, cr.height, cr.width / 2 - sx, cr.height / 2 - sy, cr.width, cr.height);
+      disc.group.position.set(0, 0, 0);
       disc.group.scale.setScalar((Math.min(r.width, r.height) * k * 0.5) / disc.radius);
     }
     if (trick && !dragging) runTrick(dt);
     else if (!dragging) {
       // momentum → back to the idle turn
-      vYaw += (IDLE - vYaw) * Math.min(1, dt * 1.2);
+      vYaw *= Math.exp(-dt * 3);
       vPitch *= Math.exp(-dt * 3);
       yaw += vYaw * dt;
       pitch += vPitch * dt;
-      pitch += (REST_PITCH - pitch) * Math.min(1, dt * 0.8); // settle back to a slight tilt
+      // settle back face-on (either side: both are silver)
+      const yawRest = Math.round(yaw / Math.PI) * Math.PI;
+      yaw += (yawRest - yaw) * Math.min(1, dt * 1.4);
+      pitch += (REST_PITCH - pitch) * Math.min(1, dt * 1.4);
     }
-    spinBoost *= trick?.kind === 'spin' ? 1 : Math.exp(-dt * 2);
-    disc.group.rotation.set(pitch, yaw, roll + Math.sin(t * 0.6) * (reduce ? 0 : 0.05));
-    disc.platter.rotation.z -= dt * ((reduce ? 0 : 0.6) + spinBoost); // the disc turning on its own axis
+    const sway = reduce || trick || dragging ? 0 : 1; // a slight tilt so the reflections move
+    disc.group.rotation.set(pitch + sway * 0.07 * Math.sin(t * 0.5), yaw + sway * 0.07 * Math.sin(t * 0.37), roll);
+    disc.platter.rotation.z -= dt * (reduce ? 0 : 0.6); // the disc turning on its own axis
   };
   let off = stage.onFrame(frame);
 
@@ -165,6 +158,7 @@ export function mountIntro({ draft, stage, glass }) {
     stage.scene.remove(disc.group);
     disc.dispose();
     camera.layers.mask = savedLayers;
+    camera.clearViewOffset();
     controls.enabled = true;
     document.body.classList.remove('intro-on');
     el.classList.add('intro--out');

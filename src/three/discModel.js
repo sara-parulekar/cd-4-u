@@ -44,15 +44,31 @@ export function introLabelTexture(logo = null) {
   return tex;
 }
 
-/** The disc. Returns { group, platter } — spin the platter about z. */
-export function createDiscModel({ glass = 'physical', labelMap = null } = {}) {
-  const mats = { data: M.discDataSide(), label: M.discLabelSide(), edge: M.discEdge(), plastic: M.clearPlastic(glass) };
+/**
+ * The disc. Returns { group, platter } — spin the platter about z.
+ * silver: both sides bare metal, no label. tint: colour for that metal (hex), with a bluer sheen
+ * and a dark chrome hub (the intro uses it to match the page).
+ */
+export function createDiscModel({ glass = 'physical', labelMap = null, silver = false, tint = null } = {}) {
+  const mats = { data: M.discDataSide(), label: silver ? M.discDataSide() : M.discLabelSide(), edge: M.discEdge(), plastic: M.clearPlastic(glass) };
+  if (tint != null) {
+    for (const m of [mats.data, mats.label]) {
+      m.color.setHex(tint);
+      m.roughness = 0.2;
+      m.iridescence = 0.25; // a faint sheen, mostly chrome
+      m.iridescenceThicknessRange = [260, 330]; // thin film → cool blues
+      m.envMapIntensity = 1.25;
+    }
+    mats.edge.color.setHex(0x3a4658);
+    mats.plastic.dispose();
+    mats.plastic = new THREE.MeshStandardMaterial({ color: 0x1c2433, metalness: 0.95, roughness: 0.22 });
+  }
   if (labelMap) { mats.label.map = labelMap; mats.label.needsUpdate = true; }
   const seg = 128;
   const group = new THREE.Group();
   const platter = new THREE.Group();
   group.add(platter);
-  const label = new THREE.Mesh(new THREE.RingGeometry(DISC.hub, DISC.outer - 0.6 * MM, seg, 1), mats.label);
+  const label = new THREE.Mesh(new THREE.RingGeometry(DISC.hub, silver ? DISC.outer : DISC.outer - 0.6 * MM, seg, 1), mats.label);
   label.position.z = DISC.thick / 2;
   const data = new THREE.Mesh(new THREE.RingGeometry(DISC.hub, DISC.outer, seg, 1), mats.data);
   data.rotation.x = Math.PI;
