@@ -1,5 +1,6 @@
-// The intro screen: a real 3D disc you can grab and spin, the title, and either
-// "Burn a new mixtape" or "Continue your unsent mixtape" (only when one is saved).
+// The intro screen: a media player (pages/introPlayer.js) with a real 3D disc you can grab and spin
+// in its screen. The big blue button continues the unsent mixtape if there is one, otherwise starts
+// a new one; the small "new" button (only when one is saved) starts fresh.
 //
 // The disc is drawn by the app's one three.js stage (no second WebGL context): while the
 // intro is up the canvas sits between the intro's backdrop and its text, the camera only
@@ -7,6 +8,8 @@
 import { h } from '../ui/components.js';
 import { ago } from '../tape/draft.js';
 import { createDiscModel, introLabelTexture } from '../three/discModel.js';
+import { buildPlayer } from './introPlayer.js';
+import '../styles/intro-player.css';
 
 const LAYER = 7; // camera layer for the intro disc (the case lives on layer 0)
 const CAM_Z = 6.4;
@@ -14,26 +17,15 @@ const CAM_Z = 6.4;
 export function mountIntro({ draft, stage, glass }) {
   let resolve;
   const choice = new Promise((r) => { resolve = r; });
-  const newBtn = h('button', { class: 'c-btn c-btn--blue intro__btn', type: 'button', disabled: true }, 'Burn a new mixtape');
-  const contBtn = draft ? h('button', { class: 'c-btn intro__btn', type: 'button', disabled: true },
-    h('span', {}, 'Continue your unsent mixtape'),
-    h('small', {}, `${draft.n ? `${draft.n} · ` : ''}edited ${ago(draft.t)}`)) : null;
-  const note = h('div', { class: 'intro__note' }, 'warming up the burner…');
-  const spot = h('div', { class: 'intro__spot', 'aria-label': 'A CD: drag to spin it', role: 'img' }, h('span', { class: 'intro__hint' }, 'drag to spin'));
-  const bg = h('div', { class: 'intro-bg', 'aria-hidden': 'true' });
-  const el = h('div', { class: 'intro intro--3d', role: 'dialog', 'aria-label': 'cd-r 4 u' },
-    h('div', { class: 'intro__inner' },
-      spot,
-      h('h1', { class: 'intro__title' }, 'cd-r 4 u'),
-      h('p', { class: 'intro__tag' }, 'burn a cd for a friend'),
-      h('div', { class: 'intro__btns' }, newBtn, contBtn ?? ''),
-      note,
-      h('p', { class: 'intro__how' }, 'decorate a case  ✶  build a page  ✶  send a link'),
-    ));
+  const player = buildPlayer({ draft, ago });
+  const { goBtn, newBtn, spot } = player;
+  const bg = h('div', { class: 'intro-bg intro-bg--player', 'aria-hidden': 'true' }, player.rain, player.back);
+  const el = h('div', { class: 'intro intro--3d intro--player', role: 'dialog', 'aria-label': 'cd-r 4 u' }, player.front);
   document.body.append(bg, el);
   document.body.classList.add('intro-on');
-  newBtn.addEventListener('click', () => resolve('new'));
-  contBtn?.addEventListener('click', () => resolve('continue'));
+  // the big button: continue the unsent mixtape if there is one, otherwise start a new one
+  goBtn.addEventListener('click', () => resolve(draft ? 'continue' : 'new'));
+  newBtn?.addEventListener('click', () => resolve('new'));
 
   // ---------- the 3D disc ----------
   const { THREE, camera, controls } = stage;
@@ -120,8 +112,8 @@ export function mountIntro({ draft, stage, glass }) {
     /** The editor has loaded: buttons work now. Re-register the frame callback so it runs after the editor's. */
     ready() {
       off(); off = stage.onFrame(frame);
-      newBtn.disabled = false; if (contBtn) contBtn.disabled = false; note.textContent = '';
-      (contBtn ?? newBtn).focus();
+      goBtn.disabled = false; if (newBtn) newBtn.disabled = false; player.setStrip('burn a cd for a friend');
+      goBtn.focus();
     },
     close,
   };

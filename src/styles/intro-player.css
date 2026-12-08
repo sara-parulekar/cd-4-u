@@ -1,0 +1,70 @@
+/* The intro as a media player (pages/introPlayer.js). Positions are % of its 1000 × 640 box. */
+
+.intro--player { padding: 0; overflow: hidden; }
+.intro-bg--player {
+  display: grid; place-items: center; overflow: hidden;
+  background:
+    radial-gradient(55% 40% at 50% 0%, rgba(235,245,255,.95) 0%, rgba(150,195,255,.55) 30%, rgba(60,120,240,0) 70%),
+    linear-gradient(180deg, #2d63c9 0%, #163e9a 35%, #0b2263 70%, #050f30 100%);
+}
+.intro-bg--player::before { display: none; }
+
+.ip {
+  --ipw: min(1100px, 94vw, 143vh);
+  position: relative; width: var(--ipw); aspect-ratio: 1000 / 640; container-type: inline-size;
+}
+.ip-body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+  filter: drop-shadow(0 2cqw 3cqw rgba(0, 8, 40, .65)); }
+.ip--back .ip-body { filter: none; }
+
+/* the disc's drag area, centred in the screen (the 3D disc is placed over it) */
+.ip .ip-spot { position: absolute; left: 27.55%; top: 37.5%; width: 22.4%; height: 35%; margin: 0;
+  aspect-ratio: auto; border-radius: 50%; pointer-events: auto; }
+
+.ip-draft { position: absolute; left: 11.5%; width: 54.5%; top: 72.8%; text-align: center; pointer-events: none;
+  font: 1.25cqw var(--font-mono); color: #a9cbff; text-shadow: 0 0 .5cqw rgba(80,150,255,.8); }
+
+.ip-strip { position: absolute; left: 14.2%; top: 83.4%; width: 46%; height: 6.56%; display: flex; align-items: center;
+  pointer-events: none; white-space: nowrap; overflow: hidden;
+  font: 1.3cqw var(--font-ui); letter-spacing: .28em; color: #b5d3ff; text-shadow: 0 0 .6cqw rgba(90,160,255,.85); }
+
+/* Aqua gel buttons */
+.ip-go, .ip-new {
+  position: absolute; border: 0; padding: 0; border-radius: 50%; cursor: pointer; pointer-events: auto;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(ellipse 66% 40% at 50% 17%, rgba(255,255,255,.9), rgba(255,255,255,0) 72%),
+    radial-gradient(ellipse 78% 48% at 50% 100%, rgba(150,225,255,.95), rgba(150,225,255,0) 72%),
+    radial-gradient(circle at 50% 44%, #4a8fff 0%, #1a4fd0 55%, #0a2378 100%);
+  box-shadow: 0 0 0 .3cqw #050d2c, inset 0 -.5cqw 1cqw rgba(0,0,40,.45), 0 0 2.4cqw rgba(70,150,255,.55);
+  transition: transform .12s ease, filter .2s ease;
+}
+.ip-go { left: 70.8%; top: 32.5%; width: 18.4%; height: 28.75%; }
+.ip-go svg { width: 40%; height: 40%; margin-left: 6%; filter: drop-shadow(0 .2cqw .2cqw rgba(0,20,80,.5)); }
+.ip-new { left: 76%; top: 77.34%; width: 6%; height: 9.375%;
+  font: .95cqw var(--font-ui); letter-spacing: .12em; color: #fff; text-shadow: 0 1px 2px rgba(0,20,80,.7); }
+.ip-new--idle { pointer-events: none; cursor: default; filter: saturate(.35) brightness(.5); }
+
+.ip-go:hover:not(:disabled), .ip-new:hover:not(:disabled) { filter: brightness(1.12); }
+.ip-go:active:not(:disabled), .ip-new:active:not(:disabled) {
+  transform: translateY(.15cqw); filter: brightness(.85);
+  box-shadow: 0 0 0 .3cqw #050d2c, inset 0 .4cqw 1cqw rgba(0,0,40,.6), 0 0 1.4cqw rgba(70,150,255,.45);
+}
+.ip-go:disabled, .ip-new:disabled { cursor: progress; filter: saturate(.45) brightness(.7); }
+.ip-go:focus-visible, .ip-new:focus-visible { outline: .25cqw solid #cfe6ff; outline-offset: .5cqw; }
+
+/* background rain */
+.ip-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ip-rain i { position: absolute; top: 0; font-style: normal; writing-mode: vertical-lr; text-orientation: upright;
+  font-family: var(--font-mono); line-height: 1; color: #a8cbff; white-space: pre; animation: ip-fall linear infinite; }
+@keyframes ip-fall { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ip-go:not(:disabled) { animation: ip-pulse 2.6s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ip-rain i { animation: none; }
+}
+@keyframes ip-pulse {
+  50% { box-shadow: 0 0 0 .3cqw #050d2c, inset 0 -.5cqw 1cqw rgba(0,0,40,.45), 0 0 4.2cqw rgba(110,180,255,.9); }
+}
