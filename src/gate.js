@@ -10,7 +10,10 @@ const TOUCH = '(hover: none) and (pointer: coarse)';
 
 /** Adds the "only available on desktop" screen. Returns true if the app shouldn't start at all. */
 export function mountDesktopGate() {
-  document.documentElement.style.setProperty('--ip-bg', `url("${introAsset('background.jpg')}")`);
+  // absolute URL: a relative url() inside a CSS variable resolves against the built stylesheet
+  // (assets/…), not the page, so on GitHub Pages it pointed at a file that doesn't exist
+  const bg = new URL(introAsset('background.jpg'), document.baseURI).href;
+  document.documentElement.style.setProperty('--ip-bg', `url("${bg}")`);
   const touch = matchMedia(TOUCH).matches;
   const el = h('div', { class: `desktop-only${touch ? ' is-on' : ''}`, role: 'alert' },
     h('img', { src: introAsset('cd4u.png'), alt: 'cd 4 u' }),

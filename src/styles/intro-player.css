@@ -2,12 +2,12 @@
 /* The intro player (pages/introPlayer.js). The player keeps its proportions and scales to fit the
    window; nothing reflows. Positions are % of the 3480 × 2304 mockup. */
 
-.intro--player { padding: 0; overflow: hidden; }
-.intro-bg--player {
+.intro.intro--player { padding: 0; overflow: hidden; } /* .intro.… so it wins over flow.css in any load order */
+.intro-bg.intro-bg--player {
   display: grid; place-items: center; overflow: hidden;
   background: #02040a var(--ip-bg) center / cover no-repeat;
 }
-.intro-bg--player::before { display: none; }
+.intro-bg.intro-bg--player::before { display: none; }
 
 .ip {
   position: relative; aspect-ratio: 3480 / 2304;
