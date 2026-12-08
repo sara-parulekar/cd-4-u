@@ -47,7 +47,7 @@ export function introLabelTexture(logo = null) {
 /**
  * The disc. Returns { group, platter } — spin the platter about z.
  * silver: both sides bare metal, no label. tint: colour for that metal (hex), with a bluer sheen
- * and a dark chrome hub (the intro uses it to match the page).
+ * and a dark grey hub like the frame (the intro uses it to match the page).
  */
 export function createDiscModel({ glass = 'physical', labelMap = null, silver = false, tint = null } = {}) {
   const mats = { data: M.discDataSide(), label: silver ? M.discDataSide() : M.discLabelSide(), edge: M.discEdge(), plastic: M.clearPlastic(glass) };
@@ -61,7 +61,7 @@ export function createDiscModel({ glass = 'physical', labelMap = null, silver = 
     }
     mats.edge.color.setHex(0x3a4658);
     mats.plastic.dispose();
-    mats.plastic = new THREE.MeshStandardMaterial({ color: 0x1c2433, metalness: 0.95, roughness: 0.22 });
+    mats.plastic = new THREE.MeshStandardMaterial({ color: 0x484848, metalness: 0.7, roughness: 0.3 }); // dark grey hub, like the frame
   }
   if (labelMap) { mats.label.map = labelMap; mats.label.needsUpdate = true; }
   const seg = 128;
@@ -89,6 +89,17 @@ export function createDiscModel({ glass = 'physical', labelMap = null, silver = 
   platter.add(label, data, hubTop, hubBottom, rim, holeWall);
   return {
     group, platter, radius: DISC.outer,
+    /** Print an image on both faces (the intro uses Sara's background), keeping some of the metal's shine. */
+    setFaceMap(tex) {
+      for (const m of [mats.data, mats.label]) {
+        m.map = tex;
+        m.color.setHex(0xffffff);
+        m.metalness = 0.55;
+        m.roughness = 0.28;
+        m.iridescence = 0.12;
+        m.needsUpdate = true;
+      }
+    },
     dispose() {
       group.traverse((o) => { o.geometry?.dispose(); });
       for (const m of [...Object.values(mats), holeMat]) { m.map?.dispose(); m.dispose(); }

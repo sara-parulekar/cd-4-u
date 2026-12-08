@@ -1,33 +1,37 @@
-// The intro's media player, built from Sara's artwork (originals in reference/assets/intro,
-// web copies in public/intro). Stacked like her file:
-//   back layer (behind the three.js canvas):
-//     under.webp   toplayer1 (body) + toplayer2 (dark section) + the blue pill and droplet
-//     buttons      dial, the three spin buttons, the continue bar (default + lighter hover image)
-//     panel.webp   the circle / cd4u panel from "top 2", with toplayer3's shadow taken out
-//   the 3D disc (the canvas), in the circle
-//   front layer:
-//     frame.webp   toplayer3 as-is, so its shadow falls on the buttons and the disc
-//     round button on the black ball, with its silver ring over it
-//     invisible hit areas + the disc's drag area: hovering or pressing one lights up / presses
-//     the artwork underneath
-//
-// Every position is in the artwork's own pixels (the 3480 × 2304 mockup) and becomes a % here.
+// The intro, built from Sara's "Asset 19.svg" (reference/assets/intro). Its layers are exported
+// to public/intro as full-artboard images, stacked in the same order as in her file:
+//   back layer (behind the three.js canvas)
+//     back.webp        background, body, dark section, screen, pill, dial ball, droplet
+//     (dial hover)     the dial's lighter image, right over the ball, so the frame's shadow
+//                      and the dial ring stay on top of it
+//     bar-base.webp    the continue bar
+//     spin-mid.webp    the middle spin button (sits under the frame)
+//   the 3D disc (the canvas), in the screen's circle
+//   front layer
+//     frame.webp       the frame, with its shadow falling on the disc
+//     spin-left/right  the side spin buttons (on top of the frame)
+//     top.webp         dial ring + arrows, CD4U, the big ring and the two bubbles
+//     bar-text.webp    "continue where i left off"
+//     round.webp       the round continue button, ring.webp its silver ring
+//     text.svg         "about" and "how it works" (live text in Michroma)
+//     invisible hit areas + the disc's drag area
+// Hovering a hit area fades in that button's lighter image; pressing nudges it down.
+// Positions are in the artboard's own units (1366 × 726.37) and become % here.
 import { h } from '../ui/components.js';
 
-export const ART_W = 3480, ART_H = 2304;
+export const ART_W = 1366, ART_H = 726.37;
 const BASE = `${import.meta.env.BASE_URL}intro/`;
 export const introAsset = (name) => `${BASE}${name}`;
 
-// [x, y, w, h] in mockup pixels
+// [x, y, w, h] in artboard units
 const BOX = {
-  disc: [513, 466, 1180, 1180], // inside the round recess (centre 1103, 1056); the disc is drawn to fit it
-  dial: [2501, 469, 661, 661],
-  spinTop: [2120, 158, 153, 153],
-  spinRight: [2355, 266, 109, 109],
-  spinLeft: [1928, 243, 110, 110],
-  bar: [645, 1776, 1361, 131],
-  round: [2243, 1830, 181, 181],
-  ring: [2174, 1758, 356, 356], // the silver ring around the round button (its centre lines up with the button's)
+  disc: [450, 242, 232, 232], // the screen's circle: centre (566, 358), radius ≈ 126
+  dial: [851.5, 241.8, 128, 128],
+  spinMid: [778.4, 180.6, 30.7, 30.7],
+  spinLeft: [738.5, 199.8, 20.5, 20.5], // moved 1.6 right, 1.5 down from the file to sit in its socket
+  spinRight: [826.1, 203.5, 20.5, 20.5],
+  bar: [487.6, 499.5, 266.2, 25],
+  round: [806, 521.4, 46.1, 46.1],
 };
 
 const place = (el, [x, y, w, hgt]) => {
@@ -37,55 +41,57 @@ const place = (el, [x, y, w, hgt]) => {
   });
   return el;
 };
-const img = (name, cls = '') => h('img', { src: introAsset(name), alt: '', draggable: 'false', class: cls });
+const img = (name, cls = 'ip-layer') => h('img', { src: introAsset(name), alt: '', draggable: 'false', class: cls });
+const light = (name, box) => place(img(name, 'ip-light'), box);
 
-/**
- * One button: its artwork (default + lighter hover image) goes in the back layer, an invisible
- * hit area goes in the front layer. Returns { art, hit }; hit is the real <button>.
- */
-function artButton(box, base, light, label, { pill = false } = {}) {
-  const art = place(h('div', { class: 'ip-art', 'aria-hidden': 'true' }, img(base), img(light, 'ip-art__light')), box);
+/** A clickable spot: an invisible <button> over the artwork. parts = images that press / dim, glow = hover image. */
+function hitArea(box, label, { parts = [], glow = null, pill = false } = {}) {
   const hit = place(h('button', { class: `ip-hit${pill ? ' ip-hit--pill' : ''}`, type: 'button', 'aria-label': label, title: label }), box);
-  hit.addEventListener('pointerenter', () => { if (!hit.disabled) art.classList.add('is-hover'); });
-  hit.addEventListener('pointerleave', () => art.classList.remove('is-hover', 'is-down'));
-  hit.addEventListener('focus', () => { if (hit.matches(':focus-visible')) art.classList.add('is-hover'); });
-  hit.addEventListener('blur', () => art.classList.remove('is-hover'));
-  hit.addEventListener('pointerdown', () => { if (!hit.disabled) art.classList.add('is-down'); });
-  hit.addEventListener('pointerup', () => art.classList.remove('is-down'));
-  return { art, hit };
+  const set = (cls, on) => { for (const el of [...parts, glow]) el?.classList.toggle(cls, on); };
+  hit.addEventListener('pointerenter', () => { if (!hit.disabled) set('is-hover', true); });
+  hit.addEventListener('pointerleave', () => { set('is-hover', false); set('is-down', false); });
+  hit.addEventListener('focus', () => { if (hit.matches(':focus-visible')) set('is-hover', true); });
+  hit.addEventListener('blur', () => set('is-hover', false));
+  hit.addEventListener('pointerdown', () => { if (!hit.disabled) set('is-down', true); });
+  hit.addEventListener('pointerup', () => set('is-down', false));
+  return hit;
 }
 
 export function buildPlayer({ draft }) {
-  const dial = artButton(BOX.dial, 'dial.webp', 'dial-hi.webp', 'Burn a new mixtape');
+  // artwork
+  const barBase = img('bar-base.webp'), barText = img('bar-text.webp');
+  const spinMid = img('spin-mid.webp'), spinLeft = img('spin-left.webp'), spinRight = img('spin-right.webp');
+  const round = img('round.webp');
+  const glow = {
+    spinMid: light('blue-hi.webp', BOX.spinMid), spinLeft: light('blue-hi.webp', BOX.spinLeft), spinRight: light('blue-hi.webp', BOX.spinRight),
+    dial: light('dial-hi.webp', BOX.dial), bar: light('bar-hi.webp', BOX.bar), round: light('round-hi.webp', BOX.round),
+  };
+  const text = h('div', { class: 'ip-text-wrap' });
+  fetch(introAsset('text.svg')).then((r) => r.text()).then((svg) => { text.innerHTML = svg; }).catch(() => {});
+
+  // hit areas
+  const dial = hitArea(BOX.dial, 'Burn a new mixtape', { glow: glow.dial });
   const spins = [
-    { kind: 'spin', ...artButton(BOX.spinTop, 'blue.webp', 'blue-hi.webp', 'Spin') },
-    { kind: 'flip', ...artButton(BOX.spinLeft, 'blue.webp', 'blue-hi.webp', 'Flip') },
-    { kind: 'wobble', ...artButton(BOX.spinRight, 'black.webp', 'black-hi.webp', 'Wobble') },
+    { kind: 'spin', el: hitArea(BOX.spinMid, 'Spin', { parts: [spinMid], glow: glow.spinMid }) },
+    { kind: 'flip', el: hitArea(BOX.spinLeft, 'Flip', { parts: [spinLeft], glow: glow.spinLeft }) },
+    { kind: 'wobble', el: hitArea(BOX.spinRight, 'Wobble', { parts: [spinRight], glow: glow.spinRight }) },
   ];
   const contLabel = draft ? 'Continue where I left off' : 'Nothing to continue yet';
-  const bar = artButton(BOX.bar, 'bar.webp', 'bar-hi.webp', contLabel, { pill: true });
-  const round = artButton(BOX.round, 'round.webp', 'round-hi.webp', contLabel);
-  for (const b of [bar, round]) {
-    b.art.classList.toggle('ip-art--dim', !draft);
-    b.hit.classList.toggle('ip-hit--off', !draft);
+  const bar = hitArea(BOX.bar, contLabel, { parts: [barBase, barText], glow: glow.bar, pill: true });
+  const roundHit = hitArea(BOX.round, contLabel, { parts: [round], glow: glow.round });
+  if (!draft) {
+    for (const el of [barBase, barText, round]) el.classList.add('ip-dim');
+    for (const el of [bar, roundHit]) el.classList.add('ip-hit--off');
   }
 
   const spot = place(h('div', { class: 'intro__spot ip-spot', 'aria-label': 'A CD: drag to spin it', role: 'img' }), BOX.disc);
 
-  const back = h('div', { class: 'ip' },
-    img('under.webp', 'ip-layer'),
-    dial.art, ...spins.map((s) => s.art), bar.art,
-    img('panel.webp', 'ip-layer'));
+  const back = h('div', { class: 'ip' }, img('back.webp'), glow.dial, barBase, spinMid, glow.spinMid);
   const front = h('div', { class: 'ip' },
-    img('frame.webp', 'ip-layer'),
-    round.art,
-    place(img('ring.webp', 'ip-part'), BOX.ring),
-    spot, dial.hit, ...spins.map((s) => s.hit), bar.hit, round.hit);
+    img('frame.webp'), spinLeft, glow.spinLeft, spinRight, glow.spinRight,
+    img('top.webp'), barText, glow.bar,
+    round, glow.round, img('ring.webp'), text,
+    spot, dial, ...spins.map((s) => s.el), bar, roundHit);
 
-  return {
-    front, back, spot,
-    dial: dial.hit,
-    spins: spins.map(({ kind, hit }) => ({ kind, el: hit })),
-    cont: [bar.hit, round.hit],
-  };
+  return { front, back, spot, dial, spins, cont: [bar, roundHit] };
 }

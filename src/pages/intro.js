@@ -10,7 +10,7 @@
 // drag area in the round recess.
 import { h } from '../ui/components.js';
 import { createDiscModel } from '../three/discModel.js';
-import { buildPlayer } from './introPlayer.js';
+import { buildPlayer, introAsset } from './introPlayer.js';
 import { ease } from '../lib/tween.js';
 import '../styles/intro-player.css';
 
@@ -38,6 +38,12 @@ export function mountIntro({ draft, stage, glass }) {
   // ---------- the 3D disc ----------
   const { THREE, camera, controls } = stage;
   const disc = createDiscModel({ glass, silver: true, tint: 0x7c93ba }); // silver-blue on both sides, no label
+  // both faces carry the page's background art (public/intro/disc.jpg); until it loads, plain silver-blue
+  new THREE.TextureLoader().load(introAsset('disc.jpg'), (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    disc.setFaceMap(tex);
+  });
   disc.group.traverse((o) => o.layers.set(LAYER));
   stage.scene.add(disc.group);
   const savedLayers = camera.layers.mask;

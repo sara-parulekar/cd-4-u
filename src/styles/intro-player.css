@@ -1,33 +1,29 @@
-/* --ip-bg (the background image url) is set on <html> by gate.js, so it works under any base path. */
-/* The intro player (pages/introPlayer.js). The player keeps its proportions and scales to fit the
-   window; nothing reflows. Positions are % of the 3480 × 2304 mockup. */
+/* The intro (pages/introPlayer.js), built from Asset 19.svg. The artboard keeps its proportions
+   and scales to fit the window; nothing reflows. Its background (Asset 1.svg) is baked into back.webp; its dark border is #010618, so the space
+   around it is the same colour. Positions are % of the 1366 × 726.37 artboard. */
 
 .intro.intro--player { padding: 0; overflow: hidden; } /* .intro.… so it wins over flow.css in any load order */
-.intro-bg.intro-bg--player {
-  display: grid; place-items: center; overflow: hidden;
-  background: #02040a var(--ip-bg) center / cover no-repeat;
-}
+.intro-bg.intro-bg--player { display: grid; place-items: center; overflow: hidden; background: #010618; }
 .intro-bg.intro-bg--player::before { display: none; }
 
 .ip {
-  position: relative; aspect-ratio: 3480 / 2304;
-  width: min(94vw, calc(94vh * 3480 / 2304));
+  position: relative; aspect-ratio: 1366 / 726.37;
+  width: min(100vw, calc(100vh * 1366 / 726.37));
 }
 .ip img { display: block; user-select: none; -webkit-user-drag: none; }
-.ip-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ip-part { position: absolute; pointer-events: none; }
+.ip-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  transition: transform .12s ease, filter .15s ease; }
+.ip-text-wrap, .ip-text-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* the disc's drag area */
 .ip .ip-spot { position: absolute; margin: 0; aspect-ratio: auto; border-radius: 50%; pointer-events: auto; }
 
-/* buttons: the artwork sits in the back layer (under the frame); an invisible hit area sits in
-   front. Hover / keyboard focus fades in the lighter image, pressing nudges it down. */
-.ip-art { position: absolute; pointer-events: none; transition: transform .12s ease, filter .15s ease; }
-.ip-art img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ip-art__light { opacity: 0; transition: opacity .18s ease; }
-.ip-art.is-hover .ip-art__light { opacity: 1; }
-.ip-art.is-down { transform: translateY(1px) scale(.985); filter: brightness(.85); }
-.ip-art--dim { filter: brightness(.45) saturate(.35); }
+/* buttons: hover / keyboard focus fades in the lighter image, pressing nudges the button down */
+.ip-light { position: absolute; pointer-events: none; opacity: 0; transition: opacity .18s ease, transform .12s ease, filter .15s ease; }
+.ip-light.is-hover { opacity: 1; }
+.ip-layer.is-down, .ip-light.is-down { transform: translateY(.07%); filter: brightness(.85); }
+/* nothing to continue: dim */
+.ip-dim { filter: brightness(.45) saturate(.35); }
 
 .ip-hit {
   position: absolute; padding: 0; border: 0; background: none; border-radius: 50%;
@@ -42,11 +38,11 @@
 /* only available on desktop (see gate.js) */
 .desktop-only {
   position: fixed; inset: 0; z-index: 1000; display: none; place-items: center; align-content: center; gap: 28px;
-  padding: 32px; text-align: center;
-  background: #02040a var(--ip-bg) center / cover no-repeat;
+  padding: 32px; text-align: center; background: #010618;
 }
 .desktop-only img { width: min(70vw, 420px); height: auto; }
-.desktop-only p { margin: 0; font: 13px var(--font-ui); letter-spacing: .3em; color: #d8e6f5;
-  text-shadow: 0 1px 6px rgba(0, 10, 40, .8); }
+.desktop-only p { margin: 0; font: 13px var(--font-ui); letter-spacing: .3em; color: #fff;
+  text-shadow: 0 0 8px rgba(0, 153, 255, .7); }
 .desktop-only.is-on { display: grid; }
-@media (max-width: 1023px), (max-height: 599px) { .desktop-only { display: grid; } }
+/* the editor's layout breaks below 1100 × 700 (it stacks its panels), so stop there */
+@media (max-width: 1099px), (max-height: 699px) { .desktop-only { display: grid; } }
