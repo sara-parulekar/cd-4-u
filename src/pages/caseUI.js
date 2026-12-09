@@ -120,7 +120,7 @@ export function createCaseUI(api) {
   state.view = state.view ?? state.surface;
 
   // ---------- DOM ----------
-  const bgArt = h('div', { class: 'cp-bgart' }, h('img', { src: caseAsset('bg.jpg'), alt: '', draggable: 'false' }));
+  const bgArt = h('div', { class: 'cp-bgart' }, h('img', { src: caseAsset('screen-bg.jpg'), alt: '', draggable: 'false' }));
   const bg = h('div', { class: 'cp-bg', 'aria-hidden': 'true' }, bgArt);
   const art = h('div', { class: 'cp' });
   const hits = h('div', { class: 'cp-hits' });
