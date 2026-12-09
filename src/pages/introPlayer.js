@@ -2,6 +2,7 @@
 // to public/intro as full-artboard images, stacked in the same order as in her file:
 //   back layer (behind the three.js canvas)
 //     back.webp        background, body, dark section, screen, pill, dial ball, droplet
+//     (pill / droplet hover) their lighter images, under the frame like the originals
 //     (dial hover)     the dial's lighter image, right over the ball, so the frame's shadow
 //                      and the dial ring stay on top of it
 //     bar-base.webp    the continue bar
@@ -34,6 +35,9 @@ const BOX = {
   spinRight: [826.1, 203.5, 20.5, 20.5],
   bar: [487.6, 499.5, 266.2, 25],
   round: [806, 521.4, 46.1, 46.1],
+  pill: [359.15, 255.59, 74.6, 169], // left pill: shuffles the disc face
+  drop: [753.07, 347.43, 128, 93.75], // right droplet (its image box; only the part right of x 828 shows)
+  dropHit: [828, 350, 53, 88], // the visible end of the droplet: ejects the disc
 };
 
 const place = (el, [x, y, w, hgt]) => {
@@ -69,7 +73,10 @@ export function buildPlayer({ draft }) {
   const glow = {
     spinMid: light('blue-hi.webp', BOX.spinMid), spinLeft: light('blue-hi.webp', BOX.spinLeft), spinRight: light('blue-hi.webp', BOX.spinRight),
     dial: light('dial-hi.webp', BOX.dialLight), bar: light('bar-hi.webp', BOX.bar), round: light('round-hi.webp', BOX.round),
+    pill: light('pill-hi.webp', BOX.pill), drop: light('drop-hi.webp', BOX.drop),
   };
+  // in the SVG the droplet is clipped to x ≥ 828.11, so its lit version is too
+  glow.drop.style.clipPath = `inset(0 0 0 ${((828.11 - BOX.drop[0]) / BOX.drop[2]) * 100}%)`;
   const text = h('div', { class: 'ip-text-wrap' });
   fetch(introAsset('text.svg')).then((r) => r.text()).then((svg) => { text.innerHTML = svg; }).catch(() => {});
 
@@ -80,6 +87,8 @@ export function buildPlayer({ draft }) {
     { kind: 'flip', el: hitArea(BOX.spinLeft, 'Flip', { parts: [spinLeft], glow: glow.spinLeft }) },
     { kind: 'wobble', el: hitArea(BOX.spinRight, 'Wobble', { parts: [spinRight], glow: glow.spinRight }) },
   ];
+  const shuffle = hitArea(BOX.pill, 'Disc: blue (press for the next one)', { glow: glow.pill, pill: true });
+  const eject = hitArea(BOX.dropHit, 'Eject the disc', { glow: glow.drop });
   const contLabel = draft ? 'Continue where I left off' : 'Nothing to continue yet';
   const bar = hitArea(BOX.bar, contLabel, { parts: [barBase, barText], glow: glow.bar, pill: true });
   const roundHit = hitArea(BOX.round, contLabel, { parts: [round], glow: glow.round });
@@ -90,12 +99,12 @@ export function buildPlayer({ draft }) {
 
   const spot = place(h('div', { class: 'intro__spot ip-spot', 'aria-label': 'A CD: drag to spin it', role: 'img' }), BOX.disc);
 
-  const back = h('div', { class: 'ip' }, img('back.webp'), glow.dial, barBase, spinMid, glow.spinMid);
+  const back = h('div', { class: 'ip' }, img('back.webp'), glow.dial, glow.pill, glow.drop, barBase, spinMid, glow.spinMid);
   const front = h('div', { class: 'ip' },
     img('frame.webp'), spinLeft, glow.spinLeft, spinRight, glow.spinRight,
     dialRing, img('top.webp'), barText, glow.bar,
     round, glow.round, img('ring.webp'), text,
-    spot, dial, ...spins.map((s) => s.el), bar, roundHit);
+    spot, dial, ...spins.map((s) => s.el), bar, roundHit, shuffle, eject);
 
-  return { front, back, spot, dial, spins, cont: [bar, roundHit] };
+  return { front, back, spot, dial, spins, cont: [bar, roundHit], shuffle, eject };
 }

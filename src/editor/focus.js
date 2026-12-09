@@ -9,6 +9,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 function views(rig) {
   const D = rig.discDock.position.clone().add(rig.ejectTarget); // where the ejected disc floats
   return {
+    all: { pose: 'closed', cam: V(3.4, 1.7, 5.3), target: V(0, 0, 0) }, // the whole case, three-quarter view
     front: { pose: 'closed', cam: V(0, 0.35, 6.4), target: V(0, 0, 0) },
     inside: { pose: 'open', cam: V(2.4, 0.4, 3.4), target: V(-1.45, 0, 0.95) },
     back: { pose: 'closed', cam: V(0, 0.35, -6.4), target: V(0, 0, 0) },

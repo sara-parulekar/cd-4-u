@@ -89,19 +89,23 @@ export function createDiscModel({ glass = 'physical', labelMap = null, silver = 
   platter.add(label, data, hubTop, hubBottom, rim, holeWall);
   return {
     group, platter, radius: DISC.outer,
-    /** Print an image on both faces (the intro uses Sara's background), keeping some of the metal's shine. */
-    setFaceMap(tex) {
+    /**
+     * Restyle both faces. look: { map (texture or null), color, metalness, roughness, iridescence }.
+     * The intro uses it for Sara's background art and the shuffle button's colours.
+     */
+    setFace(look) {
       for (const m of [mats.data, mats.label]) {
-        m.map = tex;
-        m.color.setHex(0xffffff);
-        m.metalness = 0.55;
-        m.roughness = 0.28;
-        m.iridescence = 0.12;
+        m.map = look.map ?? null;
+        m.color.setHex(look.color ?? 0xffffff);
+        m.metalness = look.metalness ?? 1;
+        m.roughness = look.roughness ?? 0.2;
+        m.iridescence = look.iridescence ?? 0;
         m.needsUpdate = true;
       }
     },
     dispose() {
       group.traverse((o) => { o.geometry?.dispose(); });
+      for (const m of [mats.data, mats.label]) m.map = null; // face art belongs to the caller
       for (const m of [...Object.values(mats), holeMat]) { m.map?.dispose(); m.dispose(); }
     },
   };

@@ -1,0 +1,119 @@
+/* The Case page (pages/caseUI.js), built from case interface.svg. Like the intro, the artboard keeps
+   its proportions and scales to fit the window; nothing reflows. Positions are % of the 1397 × 880
+   artboard. Stack: .cp-bg (z 20) · the 3D canvas (z 21) · .cp-root (z 22). */
+
+body.cp-on:not([data-step="case"]) .cp-root,
+body.cp-on:not([data-step="case"]) .cp-bg { display: none; }
+body.cp-on[data-step="case"] .topbar,
+body.cp-on[data-step="case"] .dock--case,
+body.cp-on[data-step="case"] .hint { display: none !important; }
+/* (not while the intro is up: the intro puts the canvas above its own background) */
+body.cp-on[data-step="case"]:not(.intro-on) #viewport { inset: 0 !important; height: auto !important; z-index: 21; }
+
+.cp-bg, .cp-root { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.cp-bg { z-index: 20; background: #010618; }
+.cp-root { z-index: 22; }
+
+.cp, .cp-bgart {
+  position: relative; aspect-ratio: 1397 / 880;
+  width: min(96vw, calc(96vh * 1397 / 880));
+}
+/* the intro's glowing screen, stretched a little past the artboard so its glow frames the chrome */
+.cp-bgart img { position: absolute; left: -3%; top: -3.5%; width: 106%; height: 107%; display: block; }
+
+.cp img { display: block; user-select: none; -webkit-user-drag: none; }
+.cp-img { position: absolute; pointer-events: none; }
+
+/* buttons: the light version fades in on hover (and stays while selected) */
+.cp-btn, .cp-hi { transition: opacity .18s ease, transform .12s ease, filter .15s ease; }
+.cp-hi { opacity: 0; }
+.cp-hi--hover.is-hover, .cp-hi.is-on { opacity: 1; }
+.cp-hi--none { display: none; }
+.cp-btn.is-down, .cp-hi.is-down { transform: translateY(.6px); filter: brightness(.85); }
+.cp-btn.is-off { filter: brightness(.55) saturate(.5); }
+/* colour balls + pearls: a little brighter on hover; the picked colour glows */
+.cp-btn[src*="/col-"].is-hover, .cp-btn[src*="/size-"].is-hover { filter: brightness(1.18); }
+.cp-btn[src*="/col-"].is-on { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(80, 175, 255, .95)); }
+.cp-btn[src*="/col-"].is-on.is-hover { filter: brightness(1.15) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(80, 175, 255, .95)); }
+.cp-btn[src*="/size-"].is-on { opacity: 0; }
+
+/* black dots on the pearls: the brush sizes */
+.cp-dot { position: absolute; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #4a4d52 0, #0b0c0e 55%, #000 100%);
+  box-shadow: 0 .5px 1px rgba(255, 255, 255, .45); transition: opacity .15s ease; }
+.cp-dot.is-dim { opacity: .35; }
+.cp-dot.is-on { box-shadow: 0 0 0 1px rgba(150, 210, 255, .9), 0 0 6px 1px rgba(40, 150, 255, .95); }
+
+/* tape meter: the blue bar grows from the left under the glass track */
+.cp-meter-fill { transition: clip-path .5s ease; }
+.cp-meter-fill.is-empty { opacity: 0; }
+.cp-pop { position: absolute; z-index: 3; display: grid; gap: 4px; align-content: start; padding: 10px 12px; border-radius: 14px;
+  background: rgba(2, 10, 30, .92); box-shadow: 0 0 0 1px rgba(160, 200, 255, .35), 0 8px 24px rgba(0, 0, 0, .5);
+  font: 8px/1.5 var(--font-ui); letter-spacing: .06em; color: #dbe9ff; pointer-events: auto; }
+.cp-pop[hidden] { display: none; }
+.cp-pop b { font-weight: 400; color: #fff; text-shadow: 0 0 6px rgba(0, 153, 255, .8); }
+.cp-pop__part { opacity: .7; }
+
+/* live text */
+.cp-text, .cp-text svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* invisible buttons, clipped to the visible outline of their button */
+.cp-hits { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.cp-hit { position: absolute; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; }
+.cp-hit:focus-visible { outline: none; background: rgba(160, 210, 255, .25); }
+.cp-hit.is-off { pointer-events: none; }
+
+/* ---------- the orbs ---------- */
+.cp-orb { position: absolute; border-radius: 50%; display: grid; place-items: center; pointer-events: none; }
+.cp-orb > * { grid-area: 1 / 1; }
+
+/* left: the flat editor, each piece scaled to fit the circle */
+.cp-orb--left { overflow: hidden; }
+.cp-flat { pointer-events: auto; }
+.cp-flat .flat__well { padding: 0; background: none; border: 0; box-shadow: none; overflow: visible; min-height: 0; border-radius: 0;
+  width: 100%; display: grid; place-items: center; }
+.cp-orb--left .cp-flat { width: 100%; }
+.cp-flat .flat__view { box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 4px 14px rgba(0, 0, 0, .7); }
+.cp-overview { pointer-events: auto; }
+.cp-overview[hidden], .cp-flat[hidden] { display: none; }
+
+/* right: the multi-use preview */
+.cp-orb--right { font-family: var(--font-ui); color: #fff; }
+.cp-prev, .cp-wheel, .cp-swatch, .cp-textarea {
+  width: 62%; aspect-ratio: 1; border-radius: 50%; pointer-events: auto;
+  box-shadow: 0 0 0 1.5px rgba(210, 225, 245, .55), 0 0 0 3px rgba(0, 0, 0, .6), 0 0 14px rgba(0, 120, 255, .35);
+}
+.cp-prev.is-click { cursor: pointer; }
+.cp-prev[hidden], .cp-wheel[hidden], .cp-swatch[hidden], .cp-textarea[hidden], .cp-key[hidden] { display: none; }
+.cp-swatch { background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .7), transparent 45%), var(--sw); }
+.cp-textarea {
+  box-sizing: border-box; padding: 22% 12%; resize: none; border: 0; outline: none; text-align: center;
+  background: radial-gradient(circle at 50% 30%, #12284a, #050b18 70%); font-size: clamp(10px, 1.15vw, 18px); line-height: 1.25;
+  overflow: hidden; caret-color: #7cc8ff;
+}
+.cp-textarea::placeholder { color: rgba(255, 255, 255, .35); }
+.cp-mode, .cp-hint {
+  align-self: start; margin-top: 9%; max-width: 64%; text-align: center; pointer-events: none;
+  font-size: clamp(6px, .62vw, 10px); letter-spacing: .08em; text-transform: lowercase;
+  text-shadow: 0 0 6px rgba(0, 153, 255, .9), 0 0 2px #000;
+}
+.cp-hint { align-self: end; margin: 0 0 9.5%; font-size: clamp(5px, .5vw, 8px); opacity: .8; }
+.cp-key { width: 12%; aspect-ratio: 1; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer;
+  border-radius: 50%; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8)); transition: transform .1s ease, filter .15s ease; }
+.cp-key svg { display: block; width: 100%; height: 100%; }
+.cp-key--l { justify-self: start; margin-left: 4%; }
+.cp-key--r { justify-self: end; margin-right: 4%; }
+.cp-key:hover { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8)) brightness(1.2); }
+.cp-key:active { transform: translateY(1px) scale(.96); }
+.cp-key:focus-visible { outline: 1px solid rgba(190, 225, 255, .9); outline-offset: 1px; }
+
+/* ---------- custom cursor (ui/cursor.js) ---------- */
+body.cc-on, body.cc-on * { cursor: none !important; }
+.cc { position: fixed; left: 0; top: 0; z-index: 10001; pointer-events: none; will-change: transform; }
+.cc img { position: absolute; display: block; }
+.cc .cc-glow { position: absolute; display: block; width: 84px; height: 84px; left: -42px; top: -42px; opacity: 0; transform: scale(.5); border-radius: 50%;
+  background: radial-gradient(circle, rgba(120, 200, 255, .95) 0, rgba(30, 140, 255, .6) 30%, rgba(0, 90, 255, .2) 55%, transparent 72%);
+  transition: opacity .12s ease, transform .18s ease; }
+.cc.is-down .cc-glow { opacity: 1; transform: scale(1); }
+.cc.is-down img { filter: drop-shadow(0 0 3px rgba(90, 190, 255, .95)); }
+.cc-trail { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 10000; pointer-events: none; }

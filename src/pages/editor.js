@@ -23,6 +23,12 @@ import { writeDraft, clearDraft } from '../tape/draft.js';
 import { preloadPhotos } from '../tools/scan.js';
 import { createSendPage } from './send.js';
 import { createPlayback } from '../world/playback.js';
+import { createCaseUI, caseAsset } from './caseUI.js';
+import { createCursor } from '../ui/cursor.js';
+import { STAGE_CIRCLE } from './caseArt.js';
+import { STICKERS } from '../stickers/library.js';
+import { newSeed } from '../tools/util.js';
+import '../styles/case-player.css';
 
 export async function mountEditor({ app, stage, status, params, stepper, meter, friend = false, onNew }) {
   stage.camera.position.set(0, 0.35, 6.4);
@@ -82,6 +88,8 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
       }
       tools?.render();
       flat.refreshOverlay();
+      caseUI?.flat.refreshOverlay();
+      caseUI?.refresh();
       refreshInfo();
     },
   });
@@ -93,7 +101,33 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     Object.assign(state.opts, { sticker: op.k, stickerStyle: op.v, color: op.c });
     state.opts.sizes.stickers = op.z;
   };
-  const painter = createPainter({ getTool: () => state.tool, getOptions, overrides: { text: text.toolFor('text'), stickers: text.toolFor('stickers'), image: text.toolFor('image') } });
+  // Stickers work as a brush: click drops a random sticker, dragging scatters more along the way.
+  // Touching a placed sticker still moves / rotates / resizes it.
+  function stickerBrush(objTool) {
+    const drop = (surface, pt) => {
+      const o = getOptions();
+      const def = STICKERS[Math.floor(Math.random() * STICKERS.length)];
+      surface.apply({ t: 'st', k: def.id, v: o.stickerStyle, x: Math.round(pt.x), y: Math.round(pt.y),
+        a: Math.round((Math.random() * 70 - 35) * 10), z: Math.round(o.size * (0.8 + Math.random() * 0.45)), c: o.color, s: newSeed() });
+    };
+    return {
+      begin(surface, pt) {
+        const inner = objTool.begin(surface, pt);
+        if (!inner) return null;
+        if (inner.mode !== 'drop') return { mode: 'edit', inner };
+        drop(surface, pt);
+        return { mode: 'brush', last: pt };
+      },
+      move(session, pt, surface) {
+        if (session.mode === 'edit') return objTool.move(session.inner, pt);
+        if (Math.hypot(pt.x - session.last.x, pt.y - session.last.y) < getOptions().size * 0.8) return;
+        session.last = pt;
+        drop(surface, pt);
+      },
+      end(session) { return session.mode === 'edit' ? objTool.end(session.inner) : null; },
+    };
+  }
+  const painter = createPainter({ getTool: () => state.tool, getOptions, overrides: { text: text.toolFor('text'), stickers: stickerBrush(text.toolFor('stickers')), image: text.toolFor('image') } });
   painterRef = painter;
 
   // ---------- left dock: surface picker + flat editor ----------
@@ -155,6 +189,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     const d = surfaceDef(state.surface);
     const s = current();
     info.set(s ? `${d.name.toUpperCase()}\n${s.w}×${s.h}  ·  ${s.ops.length} mark${s.ops.length === 1 ? '' : 's'}` : `${d.name.toUpperCase()}\nmaterial`);
+    caseUI?.refreshActions();
     undoBtn.disabled = !s?.canUndo;
     redoBtn.disabled = !s?.canRedo;
     clearBtn.disabled = !s?.ops.length;
@@ -175,18 +210,55 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     refreshInfo();
     state.surfaceShape = surfaceDef(id)?.shape ?? 'rect';
     if (state.tool === 'text') tools.render(); // wrap-around only shows on the disc
-    focus(id);
+    if (caseUI && state.view !== 'all') state.view = id;
+    caseUI?.surfaceChanged();
+    focus(caseUI && state.view === 'all' ? 'all' : id);
+  }
+
+  /** The whole-case view paints whichever surface you touch: make it the active one, quietly. */
+  function setActive(id) {
+    if (id === state.surface || !surfaces.get(id)) return;
+    state.surface = id;
+    state.surfaceShape = surfaceDef(id)?.shape ?? 'rect';
+    const s = current();
+    unwatch?.();
+    unwatch = s ? s.onChange(refreshInfo) : null;
+    flat.setSurface(s);
+    refreshInfo();
+  }
+
+  // ---------- the Case page interface (case interface.svg) ----------
+  let caseUI = null;
+  let caseCursor = null;
+  if (!friend) {
+    caseUI = createCaseUI({
+      state, surfaces, rig, text, painter, getOptions, current, focus,
+      selectSurface, setStep: (id) => setStep(id),
+      fillNow: () => fillCurrent(),
+      setTray: (id) => { state.tray = id; setTray(rig, id, glass); refreshTray(); },
+      toolChanged: () => { text.deselect(); flat.refreshOverlay(); caseUI?.flat.refreshOverlay(); tools.render(); caseCursor?.refresh(); },
+      optionsChanged: () => {
+        if (['text', 'stickers', 'image'].includes(state.tool)) text.updateFromOptions();
+        flat.refreshOverlay();
+        caseUI?.flat.refreshOverlay();
+      },
+    });
+    const b = document.body;
+    caseCursor = createCursor({ asset: caseAsset, active: () => b.dataset.step === 'case' && !b.classList.contains('intro-on'),
+      tool: () => caseUI.cursorTool(), painting: () => painter.active });
   }
 
   attachModelPainter({
     stage, container: document.getElementById('viewport'),
     meshes: built.meshes, occluders: built.occluders, surfaces, painter,
     getSelected: () => state.surface,
-    onSelect: (id) => { if (id !== state.surface) selectSurface(id); },
+    onSelect: (id) => { if (caseUI) { if (id !== state.view) caseUI.selectView(id); } else if (id !== state.surface) selectSurface(id); },
     canPaint: () => !rig.busy && !!current(),
+    paintAny: () => state.view === 'all',
+    onActivate: (id) => setActive(id),
   });
 
-  stage.onFrame(() => flat.render());
+  stage.onFrame(() => { flat.render(); caseUI?.render(); });
 
   // keyboard: Delete removes the selected text block, Escape lets go of it
   window.addEventListener('keydown', (e) => {
@@ -214,7 +286,21 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
   const worldLeft = h('aside', { class: 'dock dock--left dock--world' }, panels.left.el);
   const worldRight = h('aside', { class: 'dock dock--right dock--world' }, panels.right.el);
   app.append(worldLeft, worldRight);
-  layout = createLayout({ app, stage, view, isWorld: () => document.body.classList.contains('mode-world') });
+  layout = createLayout({ app, stage, view, isWorld: () => document.body.classList.contains('mode-world'), fitOverride: () => fitCaseCircle() });
+
+  /** Case page: centre the case in the big circle and size it to the circle. */
+  function fitCaseCircle() {
+    if (!caseUI || document.body.dataset.step !== 'case') return false;
+    const c = caseUI.stageCircle(STAGE_CIRCLE);
+    if (!c) return false;
+    const cam = stage.camera;
+    const el = document.getElementById('viewport');
+    const W = el.clientWidth, H = el.clientHeight;
+    cam.setViewOffset(W, H, W / 2 - c.x, H / 2 - c.y, W, H);
+    cam.zoom = (0.72 * 2 * c.r * 4.03) / (2.3 * H); // the closed case ≈ 72 % of the circle
+    cam.updateProjectionMatrix();
+    return true;
+  }
 
   function applyExtras() {
     applyCursor(view.root, world.cursor);
@@ -283,6 +369,8 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     if (id === 'preview' || id === 'send') { setMode(true); setPreview(true); }
     if (id === 'send') send.open();
     document.body.dataset.step = id;
+    caseUI?.setStep(id);
+    caseCursor?.update();
     stepper?.set(id);
     status.set(id.toUpperCase());
     layout.update();
@@ -333,6 +421,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     }
     lastReport = sizeReport(data);
     meter?.set(lastReport);
+    caseUI?.setMeter(lastReport);
   }
   function markSent() {
     sentJson = lastJson || JSON.stringify(getData());
@@ -353,7 +442,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
 
   return {
     setStep, loadTape, getData,
-    resume() { setStep(document.body.dataset.step || 'case'); focus(state.surface); },
+    resume() { setStep(document.body.dataset.step || 'case'); focus(caseUI && state.view === 'all' ? 'all' : state.surface); },
     replay: () => playback.play(),
     /** Start autosaving (after the intro choice, so "new" never overwrites the old draft first). */
     startAutosave() { saving = true; tick(true); },

@@ -1,4 +1,7 @@
-// The intro screen: Sara's media player (pages/introPlayer.js) with a real 3D silver disc in its round recess.
+// The intro screen: Sara's media player (pages/introPlayer.js) with a real 3D disc in its round recess.
+//  - the left pill shuffles the disc's face: Sara's blue art, light blue, silver, dark grey
+//  - the right droplet ejects the disc (it rises out of the circle and flies to the open blue on the
+//    left, above the about bubble) and loads it back
 //  - the big dial starts a new mixtape
 //  - the continue bar and the small round button open the unsent mixtape (dim when there isn't one)
 //  - the three small buttons at the top spin the disc three different ways
@@ -23,7 +26,7 @@ export function mountIntro({ draft, stage, glass }) {
   let resolve;
   const choice = new Promise((r) => { resolve = r; });
   const player = buildPlayer({ draft });
-  const { dial, spins, cont, spot } = player;
+  const { dial, spins, cont, spot, shuffle, eject } = player;
   const bg = h('div', { class: 'intro-bg intro-bg--player', 'aria-hidden': 'true' }, player.back);
   const el = h('div', { class: 'intro intro--3d intro--player', role: 'dialog', 'aria-label': 'cd-r 4 u' }, player.front);
   document.body.append(bg, el);
@@ -39,11 +42,44 @@ export function mountIntro({ draft, stage, glass }) {
   const { THREE, camera, controls } = stage;
   const disc = createDiscModel({ glass, silver: true, tint: 0x7c93ba }); // silver-blue on both sides, no label
   // both faces carry the page's background art (public/intro/disc.jpg); until it loads, plain silver-blue
+  // the four faces the left pill cycles through
+  const LOOKS = [
+    { name: 'blue', map: null, color: 0xffffff, metalness: 0.55, roughness: 0.28, iridescence: 0.12 }, // Sara's background art
+    { name: 'light blue', color: 0x2f7fc4, metalness: 0.7, roughness: 0.26, iridescence: 0.15 },       // like the lit buttons
+    { name: 'silver', color: 0xdfe3e8, metalness: 1, roughness: 0.2, iridescence: 0.45 },
+    { name: 'dark grey', color: 0x3b3e44, metalness: 0.85, roughness: 0.3, iridescence: 0.08 },
+  ];
+  let lookIndex = 0;
+  let faceTex = null;
   new THREE.TextureLoader().load(introAsset('disc.jpg'), (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
-    disc.setFaceMap(tex);
+    faceTex = tex;
+    LOOKS[0].map = tex;
+    if (lookIndex === 0) disc.setFace(LOOKS[0]);
   });
+  shuffle.addEventListener('click', () => {
+    lookIndex = (lookIndex + 1) % LOOKS.length;
+    disc.setFace(LOOKS[lookIndex]);
+    const label = `Disc: ${LOOKS[lookIndex].name} (press for the next one)`;
+    shuffle.title = label; shuffle.setAttribute('aria-label', label);
+  });
+
+  // eject: the disc rises out of the circle and flies to the open blue on the left; loading reverses it.
+  // The path is a curve in artboard units (Asset 19, 1366 × 726), measured from the circle's centre
+  // (566, 358): up out of the top of the circle, then over and down to (175, 300).
+  let ejected = false, slide = 0, slideFrom = 0, slideT = 1;
+  const SLIDE_TIME = 1.1;
+  const PATH = { c: [-70, -430], end: [175 - 566, 300 - 358] }; // control point, end point
+  const DISC_ART = 232; // the drag area's width in artboard units (introPlayer.js BOX.disc)
+  let worldPerArt = 0;
+  function setEjected(v) {
+    if (v === ejected) return;
+    ejected = v; slideFrom = slide; slideT = 0;
+    const label = v ? 'Load the disc' : 'Eject the disc';
+    eject.title = label; eject.setAttribute('aria-label', label);
+  }
+  eject.addEventListener('click', () => { endTrick(); setEjected(!ejected); });
   disc.group.traverse((o) => o.layers.set(LAYER));
   stage.scene.add(disc.group);
   const savedLayers = camera.layers.mask;
@@ -56,6 +92,7 @@ export function mountIntro({ draft, stage, glass }) {
   const IDLE = 0;
   let dragging = false, last = null;
   spot.addEventListener('pointerdown', (e) => {
+    if (ejected) return; // nothing there to grab
     endTrick();
     dragging = true;
     last = { x: e.clientX, y: e.clientY, t: performance.now() };
@@ -98,7 +135,7 @@ export function mountIntro({ draft, stage, glass }) {
     roll = 0;
     trick = null;
   }
-  for (const { kind, el: b } of spins) b.addEventListener('click', () => startTrick(kind));
+  for (const { kind, el: b } of spins) b.addEventListener('click', () => { setEjected(false); startTrick(kind); });
 
   function runTrick(dt) {
     trick.t += dt;
@@ -138,9 +175,21 @@ export function mountIntro({ draft, stage, glass }) {
       const k = vis / cr.height; // world units per css px
       const sx = r.left + r.width / 2 - cr.left, sy = r.top + r.height / 2 - cr.top;
       camera.setViewOffset(cr.width, cr.height, cr.width / 2 - sx, cr.height / 2 - sy, cr.width, cr.height);
-      disc.group.position.set(0, 0, 0);
+      disc.group.position.set(0, 0, 0); // (eject moves it below; see the end of frame())
+      worldPerArt = (r.width / DISC_ART) * k;
       disc.group.scale.setScalar((Math.min(r.width, r.height) * k * 0.5) / disc.radius);
     }
+    // eject / load: fly the disc along the path (0 = in the circle, 1 = parked on the left)
+    if (slideT < 1) {
+      slideT = Math.min(1, slideT + dt / (reduce ? 0.01 : SLIDE_TIME));
+      slide = slideFrom + ((ejected ? 1 : 0) - slideFrom) * ease.inOutCubic(slideT);
+    }
+    if (slide > 0) {
+      const u = slide, b = 2 * (1 - u) * u, c = u * u; // quadratic curve (it starts at the circle, 0,0)
+      const x = b * PATH.c[0] + c * PATH.end[0], y = b * PATH.c[1] + c * PATH.end[1];
+      disc.group.position.set(x * worldPerArt, -y * worldPerArt, 0);
+    }
+    const flyTilt = Math.sin(Math.PI * slide) * 0.55; // leans into the flight, flat again when it lands
     if (trick && !dragging) runTrick(dt);
     else if (!dragging) {
       // momentum → back to the idle turn
@@ -154,7 +203,7 @@ export function mountIntro({ draft, stage, glass }) {
       pitch += (REST_PITCH - pitch) * Math.min(1, dt * 1.4);
     }
     const sway = reduce || trick || dragging ? 0 : 1; // a slight tilt so the reflections move
-    disc.group.rotation.set(pitch + sway * 0.07 * Math.sin(t * 0.5), yaw + sway * 0.07 * Math.sin(t * 0.37), roll);
+    disc.group.rotation.set(pitch + flyTilt + sway * 0.07 * Math.sin(t * 0.5), yaw - flyTilt * 0.6 + sway * 0.07 * Math.sin(t * 0.37), roll);
     disc.platter.rotation.z -= dt * (reduce ? 0 : 0.6); // the disc turning on its own axis
   };
   let off = stage.onFrame(frame);
@@ -163,6 +212,7 @@ export function mountIntro({ draft, stage, glass }) {
     off();
     stage.scene.remove(disc.group);
     disc.dispose();
+    faceTex?.dispose();
     camera.layers.mask = savedLayers;
     camera.clearViewOffset();
     controls.enabled = true;

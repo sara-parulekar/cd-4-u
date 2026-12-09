@@ -46,7 +46,7 @@ const NEON_STACKS = [
 const DARK = '#2a2a1e', PAPER = '#f3f1ea';
 
 /** Per-tool UI description. Functions receive the options object. */
-const CONFIG = {
+export const CONFIG = {
   sharpie: { sizes: [4, 10, 18, 30], slots: [['color', 'Ink']], bg: PAPER },
   chrome: { sizes: [10, 20, 34, 54], slots: [['color', 'Tint']], bg: PAPER, toggles: [['chromeDrip', 'Drip'], ['chromeSpikes', 'Spikes']],
     hint: 'Slow down to make it pool. Touch an earlier chrome stroke and they fuse. The 3D case shows real reflections.' },
@@ -92,7 +92,7 @@ const CONFIG = {
 const val = (x, o) => (typeof x === 'function' ? x(o) : x);
 
 /** Pick a tile background the ink shows up on: dark ink → paper, light ink → night ground. */
-function tileBg(cfg, o) {
+export function tileBg(cfg, o) {
   const hex = (o.color ?? '#000000').replace('#', '');
   const n = parseInt(hex, 16);
   const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
@@ -101,7 +101,7 @@ function tileBg(cfg, o) {
 }
 
 // ---------- live preview tiles ----------
-function previewSurface(canvas, base) {
+export function previewSurface(canvas, base) {
   const ctx = canvas.getContext('2d');
   let snap = null;
   return {
@@ -113,7 +113,7 @@ function previewSurface(canvas, base) {
   };
 }
 
-function drawPreview(canvas, toolId, opts, bg) {
+export function drawPreview(canvas, toolId, opts, bg) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);

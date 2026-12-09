@@ -8,7 +8,7 @@ const MAX_W = 262; // fallback width that fits the dock
 const MAX_H = 300;
 const STRIP_SCALE = 0.62; // strips are long; show them bigger and let the well scroll sideways
 
-export function createFlatEditor({ painter, getTool, getOptions, text }) {
+export function createFlatEditor({ painter, getTool, getOptions, text, fit }) {
   const view = h('canvas', { class: 'flat__view', 'aria-label': 'Flat surface editor' });
   const overlay = h('canvas', { class: 'overlay', 'aria-hidden': 'true' });
   const stack = h('div', { class: 'flat__stack' }, view, overlay);
@@ -31,8 +31,8 @@ export function createFlatEditor({ painter, getTool, getOptions, text }) {
     if (!s) return;
     const strip = s.def.shape === 'strip';
     const avail = well.clientWidth ? well.clientWidth - 22 : MAX_W;
-    scale = strip ? STRIP_SCALE : Math.min(avail / s.w, MAX_H / s.h);
-    well.classList.toggle('flat__well--strip', strip);
+    scale = fit ? fit(s) : strip ? STRIP_SCALE : Math.min(avail / s.w, MAX_H / s.h);
+    well.classList.toggle('flat__well--strip', strip && !fit);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cw = Math.round(s.w * scale), ch = Math.round(s.h * scale);
     for (const c of [view, overlay]) {
@@ -177,7 +177,7 @@ export function createFlatEditor({ painter, getTool, getOptions, text }) {
   let lastW = 0;
   new ResizeObserver(() => {
     const w = well.clientWidth;
-    if (surface && w && Math.abs(w - lastW) > 8) { lastW = w; setSurface(surface); }
+    if (surface && w && Math.abs(w - lastW) > (fit ? 1 : 8)) { lastW = w; setSurface(surface); }
   }).observe(well);
 
   return { el, setSurface, render, refreshOverlay: drawOverlay };

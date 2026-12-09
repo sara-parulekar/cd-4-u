@@ -9,7 +9,7 @@ const PHONE = '(max-width: 639px)';
 const CASE_W = 2.3; // the closed case, in world units
 const VIS_H = 4.03; // world units visible top-to-bottom at the default camera distance (6.4, fov 35)
 
-export function createLayout({ app, stage, view, isWorld }) {
+export function createLayout({ app, stage, view, isWorld, fitOverride }) {
   const viewport = document.getElementById('viewport');
   const stacked = matchMedia(STACKED);
   const phone = matchMedia(PHONE);
@@ -40,6 +40,7 @@ export function createLayout({ app, stage, view, isWorld }) {
     const cam = stage.camera;
     const W = viewport.clientWidth, H = viewport.clientHeight;
     if (!W || !H || isWorld()) return;
+    if (fitOverride?.()) return; // the Case page centres the case in its own circle
     let freeW = W;
     if (!stacked.matches) {
       const L = visibleDock('left')?.getBoundingClientRect().right ?? 0;

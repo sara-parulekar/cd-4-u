@@ -3,7 +3,7 @@
 // anywhere else orbits the camera as usual.
 import * as THREE from 'three';
 
-export function attachModelPainter({ stage, container, meshes, occluders, surfaces, painter, getSelected, onSelect, canPaint }) {
+export function attachModelPainter({ stage, container, meshes, occluders, surfaces, painter, getSelected, onSelect, canPaint, paintAny, onActivate }) {
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const canvas = stage.renderer.domElement;
@@ -27,7 +27,9 @@ export function attachModelPainter({ stage, container, meshes, occluders, surfac
     const hit = cast(e);
     const id = surfaceIdOf(hit);
     const s = id && surfaces.get(id);
-    if (s && id === getSelected() && canPaint() && hit.uv && painter.begin(s, toPx(hit.uv, s))) {
+    const any = s && id !== getSelected() && paintAny?.(); // overview: paint whichever surface is under the pointer
+    if (any) onActivate?.(id);
+    if (s && (id === getSelected() || any) && canPaint() && hit.uv && painter.begin(s, toPx(hit.uv, s))) {
       e.stopPropagation();
       e.preventDefault();
       painting = { mesh: hit.object, surface: s, pointerId: e.pointerId };
@@ -50,7 +52,8 @@ export function attachModelPainter({ stage, container, meshes, occluders, surfac
     if (e.buttons) return;
     // hover cursor: crosshair over the selected surface, pointer over other surfaces
     const id = surfaceIdOf(cast(e));
-    canvas.style.cursor = id && id === getSelected() && canPaint() ? 'crosshair' : id ? 'pointer' : 'grab';
+    canvas.style.cursor = id && (id === getSelected() || paintAny?.()) && canPaint() ? 'crosshair' : id ? 'pointer' : 'grab';
+    canvas.dataset.over = id && (id === getSelected() || paintAny?.()) && canPaint() ? 'paint' : id ? 'pick' : '';
   }, { capture: true });
 
   const up = (e) => {
