@@ -14,12 +14,16 @@ import { parseHash, decompress } from './tape/tape.js';
 import { readDraft, clearDraft } from './tape/draft.js';
 import { mountDesktopGate } from './gate.js';
 import './styles/intro-player.css';
+import './styles/case-player.css';
+import { createCursor } from './ui/cursor.js';
 
 // Desktop only: on phones and tablets the "only available on desktop" screen is all there is,
 // so stop here (this promise never resolves, so nothing below runs).
 if (mountDesktopGate()) await new Promise(() => {});
 
 mountBackdrop();
+// the chrome cursor + trail, on every page
+createCursor({ asset: (name) => `${import.meta.env.BASE_URL}case/${name}` });
 const app = document.getElementById('app');
 const stage = createStage(document.getElementById('viewport'));
 const { stepper, meter, status } = mountTopbar(app);

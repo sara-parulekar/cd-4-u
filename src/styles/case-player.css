@@ -3,25 +3,26 @@
    artboard. Stack: .cp-bg (z 20) · the 3D canvas (z 21) · .cp-root (z 22). */
 
 body.cp-on:not([data-step="case"]) .cp-root,
-body.cp-on:not([data-step="case"]) .cp-bg { display: none; }
-body.cp-on[data-step="case"] .topbar,
-body.cp-on[data-step="case"] .dock--case,
-body.cp-on[data-step="case"] .hint { display: none !important; }
+body.cp-on:not([data-step="world"]) .bp-root,
+body.cp-on:not([data-step="case"]):not([data-step="world"]) .cp-bg { display: none; }
+body.cp-on:is([data-step="case"], [data-step="world"]) .topbar,
+body.cp-on:is([data-step="case"], [data-step="world"]) .dock--case,
+body.cp-on:is([data-step="case"], [data-step="world"]) .hint { display: none !important; }
 /* (not while the intro is up: the intro puts the canvas above its own background) */
-body.cp-on[data-step="case"]:not(.intro-on) #viewport { inset: 0 !important; height: auto !important; z-index: 21; }
+body.cp-on:is([data-step="case"], [data-step="world"]):not(.intro-on) #viewport { inset: 0 !important; height: auto !important; z-index: 21; }
 
-.cp-bg, .cp-root { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.cp-bg, .cp-root, .bp-root { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
 .cp-bg { z-index: 20; background: #010618; }
-.cp-root { z-index: 22; }
+.cp-root, .bp-root { z-index: 22; }
 
-.cp-bg, .cp-root { --bgw: min(100vw, calc(100vh * 1366 / 726.37)); } /* the intro's artboard size */
+.cp-bg, .cp-root, .bp-root { --bgw: min(100vw, calc(100vh * 1366 / 726.37)); } /* the intro's artboard size */
 /* the intro's background (Asset 1), at exactly the size and place it has on the intro */
 .cp-bgart { position: relative; width: var(--bgw); aspect-ratio: 1366 / 726.37; }
 .cp-bgart img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* the case artboard sits inside that glowing screen: 92 % of its height */
 .cp { position: relative; aspect-ratio: 1397 / 880; width: calc(var(--bgw) * 726.37 / 1366 * .92 * 1397 / 880); }
 
-.cp img { display: block; user-select: none; -webkit-user-drag: none; }
+.cp img, .bp img { display: block; user-select: none; -webkit-user-drag: none; }
 .cp-img { position: absolute; pointer-events: none; }
 
 /* buttons: the light version fades in on hover (and stays while selected) */
@@ -117,3 +118,37 @@ body.cc-on, body.cc-on * { cursor: none !important; }
 .cc.is-down .cc-glow { opacity: 1; transform: scale(1); }
 .cc.is-down img { filter: drop-shadow(0 0 3px rgba(90, 190, 255, .95)); }
 .cc-trail { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 10000; pointer-events: none; }
+
+/* ---------- the Build page (pages/buildUI.js), 1431 × 878 ---------- */
+.bp { position: relative; aspect-ratio: 1419 / 881; width: calc(var(--bgw) * 726.37 / 1366 * .92 * 1419 / 881); }
+.bp-hidden { opacity: 0; }
+.bp .cp-btn[src*="/fwd"].is-hover, .bp .cp-btn[src*="/rew"].is-hover, .bp .cp-btn[src*="/play"].is-hover { filter: brightness(1.15) drop-shadow(0 0 4px rgba(80, 175, 255, .8)); }
+.bp .cp-btn.bp-red { filter: hue-rotate(150deg) saturate(1.6) brightness(1.05); }
+.bp-radio-fill { transition: clip-path .4s linear; clip-path: inset(0 96% 0 0); }
+.bp-now { position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: none; overflow: hidden;
+  white-space: nowrap; text-overflow: ellipsis; color: #fff; font: 400 clamp(6px, .55vw, 9px) var(--font-ui);
+  letter-spacing: .04em; text-shadow: 0 0 5px rgba(0, 120, 255, .9), 0 0 2px #000; }
+
+/* typed fields sit right where the artwork's words are */
+.bp-field, .bp-link { z-index: 3; }
+.bp-field, .bp-link, .bp-note { position: absolute; border: 0; outline: none; background: none; color: #fff; padding: 0; margin: 0;
+  font: 400 clamp(6px, .66vw, 11px) Michroma, var(--font-ui); letter-spacing: .02em; pointer-events: auto; caret-color: #7cc8ff; }
+.bp-field::placeholder, .bp-link::placeholder, .bp-note::placeholder { color: rgba(255, 255, 255, .85); }
+.bp-field:focus::placeholder, .bp-link:focus::placeholder, .bp-note:focus::placeholder { color: rgba(255, 255, 255, .35); }
+.bp-link { resize: none; overflow: hidden; text-align: center; line-height: 1.15; white-space: pre-wrap; }
+.bp-link.is-error { color: #ffb4b4; }
+.bp-orb { pointer-events: none; }
+.bp-orb--right { display: grid; place-items: center; }
+.bp-note { position: static; z-index: auto; width: 70%; height: 56%; resize: none; text-align: center; line-height: 1.45; overflow: hidden; }
+.bp-count { align-self: end; margin-bottom: 15%; font: 400 clamp(5px, .5vw, 8px) var(--font-ui); color: #fff; opacity: .5; pointer-events: none; }
+/* the playlist (Spotify's player) inside the black screen, under the frame's bezel */
+.bp-screen { position: absolute; overflow: hidden; background: #000; pointer-events: auto; }
+.bp-list { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--bp-k, .7)); }
+.bp-list iframe { display: block; border: 0; width: 100%; height: 100%; }
+/* a clear pane over the player keeps the chrome cursor (the page can't see the mouse inside Spotify's frame) */
+.bp-shield { position: absolute; inset: 0; z-index: 1; }
+.bp-list-empty { position: absolute; inset: 0; margin: auto; height: max-content; display: grid; gap: 8px; width: 78%; text-align: center; color: #fff; pointer-events: none;
+  font: 400 clamp(6px, .55vw, 9px) var(--font-ui); letter-spacing: .05em; line-height: 1.5; }
+.bp-list-empty b { font-weight: 400; font-size: 1.15em; }
+.bp-list-empty span { opacity: .6; }
+.bp-list-empty[hidden] { display: none; }

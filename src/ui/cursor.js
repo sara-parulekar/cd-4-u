@@ -10,6 +10,10 @@ import { CURSORS } from '../pages/caseArt.js';
 
 const TRAIL_MS = 260;
 
+let current = null;
+/** The one cursor for the whole site (created in main.js). */
+export const siteCursor = () => current;
+
 export function createCursor({ asset, active = () => true, tool = () => '', painting = () => false }) {
   const box = h('div', { class: 'cc', 'aria-hidden': 'true' });
   const glow = h('i', { class: 'cc-glow' });
@@ -30,7 +34,8 @@ export function createCursor({ asset, active = () => true, tool = () => '', pain
   const pts = [];
   const sparks = [];
 
-  const isStage = (el) => el?.tagName === 'CANVAS' && !!el.closest?.('#viewport');
+  // the 3D area you can drag to turn something: the case's canvas, or the intro's cd drive
+  const isStage = (el) => (el?.tagName === 'CANVAS' && !!el.closest?.('#viewport')) || !!el?.closest?.('.ip-spot');
   function pick() {
     if (orbiting) return 'grabbing';
     const t = tool();
@@ -74,7 +79,7 @@ export function createCursor({ asset, active = () => true, tool = () => '', pain
     down = true;
     target = e.target;
     // a drag on the background turns the case (a drag on a paintable surface paints instead)
-    orbiting = isStage(e.target) && e.target.dataset.over !== 'paint';
+    orbiting = isStage(e.target) && e.target.dataset.over !== 'paint' && (!e.target.closest?.('.ip-spot') || e.target.dataset.cursor !== 'hand');
     if (on && e.target.closest?.('button, .cp-wheel, .cp-overview, .cp-prev.is-click')) burst(e.clientX, e.clientY);
     show();
   }, true);
@@ -163,5 +168,10 @@ export function createCursor({ asset, active = () => true, tool = () => '', pain
   }
 
   update();
-  return { update, refresh: show };
+  current = {
+    update, refresh: show,
+    /** The editor tells the cursor which tool is picked and whether a stroke is going. */
+    setSource(src) { if (src.tool) tool = src.tool; if (src.painting) painting = src.painting; show(); },
+  };
+  return current;
 }

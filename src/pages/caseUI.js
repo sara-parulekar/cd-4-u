@@ -578,20 +578,20 @@ export function createCaseUI(api) {
   }
 
   // ---------- tape meter ----------
-  const COMF = 8 * 1024;
+  const MAX_BYTES = 1024 * 1024; // a burned cd holds up to 1 MB
   let lastReport = null;
   function setMeter(r) {
     lastReport = r;
-    const f = Math.min(1, r.total / COMF);
+    const f = Math.min(1, r.total / MAX_BYTES);
     meterFill.style.clipPath = `inset(0 ${(100 - (3 + f * 95)).toFixed(1)}% 0 0)`;
     meterFill.classList.toggle('is-empty', r.total <= 0);
-    const full = r.total >= COMF;
+    const full = r.total >= MAX_BYTES;
     btns['meter-pill'].on(full);
-    if (meterText) meterText.textContent = `${r.kb(r.total)} / 8.0 KB`;
-    btns['meter-pill'].hit.title = full ? `This mixtape is ${r.kb(r.total)}: the link is getting long` : `${r.kb(r.total)} of 8.0 KB`;
+    if (meterText) meterText.textContent = `${r.kb(r.total)} / 1 MB`;
+    btns['meter-pill'].hit.title = `${r.kb(r.total)} of 1 MB`;
     meterPop.replaceChildren(
-      h('b', {}, r.level === 'over' ? 'tape is full' : full ? 'tape is getting long' : 'tape'),
-      h('span', {}, r.level === 'over' ? `${r.kb(r.total)}: over the limit, so it can’t be sent yet.` : full ? `${r.kb(r.total)}: it still works, but some apps may struggle with a link this long.` : `${r.kb(r.total)} of a comfortable 8.0 KB. everything you make is packed into the link.`),
+      h('b', {}, full ? 'tape is full' : 'tape'),
+      h('span', {}, `${r.kb(r.total)} of 1 MB. everything you make is packed into the burned cd.`),
       ...r.parts.slice(0, 3).map((p) => h('span', { class: 'cp-pop__part' }, `${p.label.toLowerCase()} · ${r.kb(p.bytes)}`)),
     );
   }
@@ -613,6 +613,7 @@ export function createCaseUI(api) {
 
   return {
     root, bg, art, flat, overview,
+    get idle() { return idle; },
     refresh, refreshActions, setMeter, selectView,
     /** The editor picked a surface (from a button, or by clicking the 3D case). */
     surfaceChanged() {

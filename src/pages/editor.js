@@ -24,7 +24,9 @@ import { preloadPhotos } from '../tools/scan.js';
 import { createSendPage } from './send.js';
 import { createPlayback } from '../world/playback.js';
 import { createCaseUI, caseAsset } from './caseUI.js';
-import { createCursor } from '../ui/cursor.js';
+import { siteCursor } from '../ui/cursor.js';
+import { createBuildUI } from './buildUI.js';
+import { STAGE_CIRCLE as BUILD_CIRCLE } from './buildArt.js';
 import { STAGE_CIRCLE } from './caseArt.js';
 import { STICKERS } from '../stickers/library.js';
 import { newSeed } from '../tools/util.js';
@@ -243,17 +245,16 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
         caseUI?.flat.refreshOverlay();
       },
     });
-    const b = document.body;
-    caseCursor = createCursor({ asset: caseAsset, active: () => b.dataset.step === 'case' && !b.classList.contains('intro-on'),
-      tool: () => caseUI.cursorTool(), painting: () => painter.active });
+    caseCursor = siteCursor();
+    caseCursor?.setSource({ tool: () => (document.body.dataset.step === 'case' ? caseUI.cursorTool() : ''), painting: () => painter.active });
   }
 
   attachModelPainter({
     stage, container: document.getElementById('viewport'),
     meshes: built.meshes, occluders: built.occluders, surfaces, painter,
     getSelected: () => state.surface,
-    onSelect: (id) => { if (caseUI) { if (id !== state.view) caseUI.selectView(id); } else if (id !== state.surface) selectSurface(id); },
-    canPaint: () => !rig.busy && !!current(),
+    onSelect: (id) => { if (document.body.dataset.step === 'world') { rig.ensure(rig.state === 'closed' ? 'open' : 'closed'); return; } if (caseUI) { if (id !== state.view) caseUI.selectView(id); } else if (id !== state.surface) selectSurface(id); },
+    canPaint: () => !rig.busy && !!current() && document.body.dataset.step === 'case',
     paintAny: () => state.view === 'all',
     onActivate: (id) => setActive(id),
   });
@@ -283,6 +284,9 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
   const stage3d = createWorldStage3D({ stage, rig, view, world });
   const setSparkle = sparkleTrail(window);
   panels = createWorldPanels({ world, view, onChange: (kind, mod) => worldChanged(kind, mod) });
+
+  // ---------- the Build page (build interface.svg): playlist, liner notes, radio ----------
+  const buildUI = friend ? null : createBuildUI({ world, rig, setStep: (id) => setStep(id), onChange: () => {} });
   const worldLeft = h('aside', { class: 'dock dock--left dock--world' }, panels.left.el);
   const worldRight = h('aside', { class: 'dock dock--right dock--world' }, panels.right.el);
   app.append(worldLeft, worldRight);
@@ -290,14 +294,16 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
 
   /** Case page: centre the case in the big circle and size it to the circle. */
   function fitCaseCircle() {
-    if (!caseUI || document.body.dataset.step !== 'case') return false;
-    const c = caseUI.stageCircle(STAGE_CIRCLE);
+    const step = document.body.dataset.step;
+    const ui = step === 'case' ? caseUI : step === 'world' ? buildUI : null;
+    if (!ui) return false;
+    const c = ui.stageCircle(step === 'case' ? STAGE_CIRCLE : BUILD_CIRCLE);
     if (!c) return false;
     const cam = stage.camera;
     const el = document.getElementById('viewport');
     const W = el.clientWidth, H = el.clientHeight;
     cam.setViewOffset(W, H, W / 2 - c.x, H / 2 - c.y, W, H);
-    cam.zoom = (0.72 * 2 * c.r * 4.03) / (2.3 * H); // the closed case ≈ 72 % of the circle
+    cam.zoom = ((step === 'case' ? 0.72 : 0.5) * 2 * c.r * 4.03) / (2.3 * H); // the closed case ≈ 72 % of the circle (50 % on Build, so it can open)
     cam.updateProjectionMatrix();
     return true;
   }
@@ -365,7 +371,12 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
   function setStep(id) {
     if (id !== 'send') send.close();
     if (id === 'case') { setPreview(false); setMode(false); }
-    if (id === 'world') { setPreview(false); setMode(true); }
+    if (id === 'world') {
+      setPreview(false);
+      if (buildUI) { setMode(false); text.deselect(); focus('all'); rig.setIdle(true); buildUI.enter(); } // the new Build page shows the case itself
+      else setMode(true);
+    }
+    if (id !== 'world' && document.body.dataset.step === 'world' && buildUI) { buildUI.leave(); rig.setIdle(caseUI?.idle ?? false); }
     if (id === 'preview' || id === 'send') { setMode(true); setPreview(true); }
     if (id === 'send') send.open();
     document.body.dataset.step = id;
@@ -400,6 +411,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
       panels.renderRight(null);
     }
     selectSurface(state.surface);
+    buildUI?.sync();
     applyExtras();
   }
 
@@ -422,6 +434,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     lastReport = sizeReport(data);
     meter?.set(lastReport);
     caseUI?.setMeter(lastReport);
+    buildUI?.setMeter(lastReport);
   }
   function markSent() {
     sentJson = lastJson || JSON.stringify(getData());

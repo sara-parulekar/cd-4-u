@@ -49,3 +49,13 @@
 .desktop-only.is-on { display: grid; }
 /* the editor's layout breaks below 1100 × 700 (it stacks its panels), so stop there */
 @media (max-width: 1099px), (max-height: 699px) { .desktop-only { display: grid; } }
+
+/* ---------- inserting a burned cd (pages/intro.js) ---------- */
+/* while a file is dragged over the page, a dashed glowing ring marks the drive */
+.ip-drop-ring { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .2s ease;
+  border: 2px dashed rgba(170, 215, 255, .95);
+  box-shadow: 0 0 22px 6px rgba(40, 140, 255, .55), inset 0 0 34px rgba(40, 140, 255, .45); }
+body.ip-dragging .ip-drop-ring { opacity: 1; animation: ip-drop-spin 7s linear infinite; }
+@keyframes ip-drop-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { body.ip-dragging .ip-drop-ring { animation: none; } }
+.ip-text text { transition: opacity .3s ease; }

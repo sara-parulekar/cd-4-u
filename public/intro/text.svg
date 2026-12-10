@@ -1,95 +1,183 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1366 726.37" class="ip-text" aria-hidden="true" xmlns:c2pa="http://c2pa.org/manifest"><defs><style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-181 -14 1366 726.37" class="ip-text" aria-hidden="true"><defs>
+<style>
       .cls-1 {
         fill: none;
       }
 
       .cls-2 {
-        filter: url(#drop-shadow-1);
+        filter: url(#drop-shadow-7);
       }
 
-      .cls-3 {
-        filter: url(#drop-shadow-2);
-      }
-
-      .cls-4 {
-        filter: url(#outer-glow-4);
-      }
-
-      .cls-5 {
-        mix-blend-mode: multiply;
-      }
-
-      .cls-5, .cls-6 {
-        opacity: .75;
-      }
-
-      .cls-7 {
-        isolation: isolate;
-      }
-
-      .cls-8 {
-        letter-spacing: .34em;
-      }
-
-      .cls-9 {
-        clip-path: url(#clippath-1);
-      }
-
-      .cls-10 {
-        clip-path: url(#clippath-2);
-      }
-
-      .cls-11 {
-        letter-spacing: 2.95em;
-      }
-
-      .cls-12 {
-        letter-spacing: 3.18em;
-      }
-
-      .cls-13 {
-        letter-spacing: 2.48em;
-      }
-
-      
-
-      .cls-14, .cls-15 {
+      .cls-2, .cls-3, .cls-4, .cls-5, .cls-6, .cls-7 {
         fill: #fff;
-        font-family: Michroma-Regular, Michroma;
+        font-family: Michroma, sans-serif;
         font-size: 10px;
       }
 
+      .cls-3 {
+        filter: url(#drop-shadow-8);
+      }
+
+      .cls-4 {
+        filter: url(#drop-shadow-6);
+      }
+
+      .cls-5 {
+        filter: url(#drop-shadow-5);
+      }
+
+      .cls-8 {
+        filter: url(#drop-shadow-1);
+      }
+
+      .cls-9 {
+        filter: url(#drop-shadow-2);
+      }
+
+      .cls-10 {
+        filter: url(#outer-glow-4);
+      }
+
+      .cls-11 {
+        mix-blend-mode: multiply;
+      }
+
+      .cls-11, .cls-12 {
+        opacity: .75;
+      }
+
+      .cls-13 {
+        isolation: isolate;
+      }
+
+      .cls-14 {
+        letter-spacing: 1.76em;
+      }
+
+      .cls-15 {
+        letter-spacing: .34em;
+      }
+
       .cls-16 {
-        letter-spacing: -.05em;
+        clip-path: url(#clippath-1);
       }
 
       .cls-17 {
-        letter-spacing: -.03em;
+        clip-path: url(#clippath-2);
       }
 
       .cls-18 {
-        fill: #333;
+        letter-spacing: 2.95em;
       }
 
       .cls-19 {
-        clip-path: url(#clippath);
+        letter-spacing: 3.18em;
+      }
+
+      .cls-20 {
+        letter-spacing: 2.48em;
       }
 
       .cls-6 {
+        filter: url(#outer-glow-3);
+      }
+
+      .cls-21 {
+        letter-spacing: -.05em;
+      }
+
+      .cls-22 {
+        letter-spacing: -.03em;
+      }
+
+      .cls-23 {
+        letter-spacing: -.03em;
+      }
+
+      .cls-24 {
+        clip-path: url(#clippath);
+      }
+
+      .cls-12 {
         mix-blend-mode: screen;
       }
-    </style><filter id="outer-glow-3" filterUnits="userSpaceOnUse">
+    </style>
+    
+<filter id="drop-shadow-1" x="172" y="112" width="700" height="495" filterUnits="userSpaceOnUse">
+      <feOffset dx="9" dy="10"/>
+      <feGaussianBlur result="blur" stdDeviation="8"/>
+      <feFlood flood-color="#000" flood-opacity=".75"/>
+      <feComposite in2="blur" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    
+<filter id="drop-shadow-2" x="681" y="238" width="114" height="114" filterUnits="userSpaceOnUse">
+      <feOffset dx="2" dy="2"/>
+      <feGaussianBlur result="blur-2" stdDeviation="2"/>
+      <feFlood flood-color="#000" flood-opacity=".75"/>
+      <feComposite in2="blur-2" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    
+<filter id="outer-glow-3" filterUnits="userSpaceOnUse">
       <feOffset dx="0" dy="0"/>
       <feGaussianBlur result="blur-3" stdDeviation="8"/>
       <feFlood flood-color="#09f" flood-opacity=".7"/>
       <feComposite in2="blur-3" operator="in"/>
       <feComposite in="SourceGraphic"/>
-    </filter><filter id="outer-glow-4" x="896" y="73" width="429" height="138" filterUnits="userSpaceOnUse">
+    </filter>
+    
+<filter id="outer-glow-4" x="715" y="59" width="429" height="138" filterUnits="userSpaceOnUse">
       <feOffset dx="0" dy="0"/>
       <feGaussianBlur result="blur-4" stdDeviation="8"/>
       <feFlood flood-color="#09f" flood-opacity=".7"/>
       <feComposite in2="blur-4" operator="in"/>
       <feComposite in="SourceGraphic"/>
-    </filter></defs><g filter="url(#outer-glow-3)"><text transform="translate(218.52 519.69) scale(1.04 1)"><tspan class="cls-14"><tspan x="0" y="0">ABOUT</tspan></tspan><tspan class="cls-14"><tspan x="-5.8" y="20">lo</tspan><tspan class="cls-17" x="4.83" y="20">v</tspan><tspan x="12.27" y="20">e some1 so much</tspan></tspan><tspan class="cls-14"><tspan class="cls-17" x="-7.12" y="30">y</tspan><tspan x=".22" y="30">ou’d burn a cd for them? </tspan></tspan><tspan class="cls-14"><tspan x="-7.16" y="40">send ur affections thru</tspan></tspan><tspan class="cls-14"><tspan x="-5.88" y="50">a </tspan><tspan class="cls-17" x="4.58" y="50">w</tspan><tspan x="15.2" y="50">eblink</tspan><tspan class="cls-17" x="50.57" y="50">t</tspan><tspan x="56.59" y="50">ape.</tspan></tspan><tspan class="cls-14"><tspan x="4.48" y="80">sara parule</tspan><tspan class="cls-16" x="73.84" y="80">k</tspan><tspan x="80.28" y="80">ar,</tspan></tspan><tspan class="cls-14"><tspan x="10.6" y="90">coding graphics &amp; </tspan></tspan><tspan class="cls-14"><tspan x="18.56" y="100">in</tspan><tspan class="cls-17" x="28.57" y="100">t</tspan><tspan x="34.59" y="100">erfaces 2026</tspan></tspan></text></g><g class="cls-4">
-          <text transform="translate(942.08 116.48) scale(1.04 1)"><tspan class="cls-15"><tspan x="0" y="0">h</tspan><tspan class="cls-17" x="7.83" y="0">o</tspan><tspan x="15.34" y="0">w it </tspan><tspan class="cls-17" x="40.48" y="0">w</tspan><tspan x="51.1" y="0">orks</tspan></tspan><tspan class="cls-15"><tspan x="20.84" y="20">01 </tspan><tspan class="cls-8" x="42.71" y="20">	</tspan><tspan class="cls-12" x="48.94" y="20">	</tspan><tspan x="83.56" y="20" xml:space="preserve"> decora</tspan><tspan class="cls-17" x="129.97" y="20">t</tspan><tspan x="135.99" y="20">e ur case</tspan></tspan><tspan class="cls-15"><tspan x="29.36" y="30">02 </tspan><tspan class="cls-11" x="51.22" y="30">	</tspan><tspan x="83.56" y="30" xml:space="preserve"> build ur </tspan><tspan class="cls-17" x="133.53" y="30">w</tspan><tspan x="144.15" y="30">ebpage</tspan></tspan><tspan class="cls-15"><tspan x="36.9" y="40">03</tspan><tspan class="cls-13" x="55.92" y="40">	</tspan><tspan x="83.56" y="40" xml:space="preserve"> burn + send ur mix</tspan><tspan class="cls-17" x="199.12" y="40">t</tspan><tspan x="205.14" y="40">ape</tspan></tspan></text>
-        </g><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1NTNhM2FhZS04ZmUzLTQzZGItYjJiYS04NzA1ODM1MTdhZjkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEJM1Rh0MXslui5CKeVXDjcAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxN2UwNTJjMS05OTdjLTQ3MTctOTgyMS05ZjhmYWJmZWYwZTVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNomD5dDxWe7YAhM/p9NnTzIAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggIRnch0wQrOjMpHTF03JAP6tZ8A6ibvyMK79WqSyBk52kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJxoMh2c0symaQtEuNdnPdUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMiTGJP9h7VEkX+ybu1tupg44Xud+Bhio2sU9QZ1J9+PZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRDkZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjU1M2EzYWFlLThmZTMtNDNkYi1iMmJhLTg3MDU4MzUxN2FmOS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjM0YjNlODRjLTIxZDItNGRmOC1iNGRiLWUxYjBhMDkyNmFiMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAhGdyHTBCs6MykdMXTckA/q1nwDqJu/Iwrv1apLIGTnaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggo7Q25pmb0/jPJbi/Xq19pq1Pn7sCTvAUubEI7etjuaSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggtt6e/5bzib1R4QRHCq/O+ZjsK+7E7zD/lIvy//9Kmyl0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQCrbdzvciQy+ZkMnkuYhnE6HU3ceo+kjFTACi3gaawNSqAoN7+xBz4eZyaQjecio4L7sxKiFGBXS7PHTZu2XOy8=</c2pa:manifest></metadata></svg>
+    </filter>
+    
+<filter id="drop-shadow-5" filterUnits="userSpaceOnUse">
+      <feOffset dx="2" dy="2"/>
+      <feGaussianBlur result="blur-5" stdDeviation="2"/>
+      <feFlood flood-color="#000" flood-opacity=".75"/>
+      <feComposite in2="blur-5" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    
+<filter id="drop-shadow-6" filterUnits="userSpaceOnUse">
+      <feOffset dx="2" dy="2"/>
+      <feGaussianBlur result="blur-6" stdDeviation="2"/>
+      <feFlood flood-color="#000" flood-opacity=".75"/>
+      <feComposite in2="blur-6" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    
+<filter id="drop-shadow-7" filterUnits="userSpaceOnUse">
+      <feOffset dx="2" dy="2"/>
+      <feGaussianBlur result="blur-7" stdDeviation="2"/>
+      <feFlood flood-color="#000" flood-opacity=".75"/>
+      <feComposite in2="blur-7" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    
+<filter id="drop-shadow-8" filterUnits="userSpaceOnUse">
+      <feOffset dx="2" dy="2"/>
+      <feGaussianBlur result="blur-8" stdDeviation="2"/>
+      <feFlood flood-color="#000" flood-opacity=".75"/>
+      <feComposite in2="blur-8" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+  
+</defs>
+<text transform="translate(37.52 505.69) scale(1.04 1)"><tspan class="cls-6"><tspan x="0" y="0">ABOUT</tspan></tspan><tspan class="cls-6"><tspan x="-5.8" y="20">lo</tspan><tspan class="cls-23" x="4.83" y="20">v</tspan><tspan x="12.27" y="20">e some1 so much</tspan></tspan><tspan class="cls-6"><tspan class="cls-23" x="-7.12" y="30">y</tspan><tspan x=".22" y="30">ou&#8217;d burn a cd for them? </tspan></tspan><tspan class="cls-6"><tspan x="-7.16" y="40">send ur affections thru</tspan></tspan><tspan class="cls-6"><tspan x="-5.88" y="50">a </tspan><tspan class="cls-23" x="4.58" y="50">w</tspan><tspan x="15.2" y="50">eblink</tspan><tspan class="cls-23" x="50.57" y="50">t</tspan><tspan x="56.59" y="50">ape.</tspan></tspan><tspan class="cls-6"><tspan x="4.48" y="80">sara parule</tspan><tspan class="cls-21" x="73.84" y="80">k</tspan><tspan x="80.28" y="80">ar,</tspan></tspan><tspan class="cls-6"><tspan x="10.6" y="90">coding graphics &amp; </tspan></tspan><tspan class="cls-6"><tspan x="18.56" y="100">in</tspan><tspan class="cls-23" x="28.57" y="100">t</tspan><tspan x="34.59" y="100">erfaces 2026</tspan></tspan></text>
+        
+<g class="cls-10"><text transform="translate(761.08 102.48) scale(1.04 1)"><tspan class="cls-7"><tspan x="0" y="0">h</tspan><tspan class="cls-23" x="7.83" y="0">o</tspan><tspan x="15.34" y="0">w it </tspan><tspan class="cls-23" x="40.48" y="0">w</tspan><tspan x="51.1" y="0">orks</tspan></tspan><tspan class="cls-7"><tspan x="20.84" y="20">01 </tspan><tspan class="cls-15" x="42.71" y="20">	</tspan><tspan class="cls-19" x="48.94" y="20">	</tspan><tspan x="83.56" y="20" xml:space="preserve"> decora</tspan><tspan class="cls-23" x="129.97" y="20">t</tspan><tspan x="135.99" y="20">e ur case</tspan></tspan><tspan class="cls-7"><tspan x="29.36" y="30">02 </tspan><tspan class="cls-18" x="51.22" y="30">	</tspan><tspan x="83.56" y="30" xml:space="preserve"> build ur </tspan><tspan class="cls-23" x="133.53" y="30">w</tspan><tspan x="144.15" y="30">ebpage</tspan></tspan><tspan class="cls-7"><tspan x="36.9" y="40">03</tspan><tspan class="cls-20" x="55.92" y="40">	</tspan><tspan x="83.56" y="40" xml:space="preserve"> burn + send ur mix</tspan><tspan class="cls-23" x="199.12" y="40">t</tspan><tspan x="205.14" y="40">ape</tspan></tspan><tspan class="cls-7"><tspan x="43.6" y="50">04</tspan><tspan class="cls-14" x="63.11" y="50">	</tspan><tspan x="83.56" y="50" xml:space="preserve"> upload a sent cd!</tspan></tspan></text></g>
+        
+<text id="ip-bartext" class="cls-5" transform="translate(439.7 502.09) scale(1.04 1)" text-anchor="middle">insert your cd and press play &gt;&gt;</text>
+        
+<text class="cls-4" transform="translate(204.38 349.34) scale(1.04 1)"><tspan x="0" y="0">eject</tspan><tspan x="0" y="10">cd</tspan></text>
+        
+<text id="ip-insert" class="cls-2" transform="translate(345.21 349.18) scale(1.04 1)"><tspan x="0" y="0">INSERT NEW CD</tspan></text>
+        
+<text class="cls-3" transform="translate(687.7 319.79) scale(1.04 1)"><tspan x="0" y="0">n</tspan><tspan class="cls-22" x="7.82" y="0">e</tspan><tspan x="15.16" y="0">w</tspan><tspan x="0" y="10" xml:space="preserve">     mix</tspan></text>
+      
+</svg>
