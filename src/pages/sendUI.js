@@ -2,8 +2,8 @@
 // Three steps, and each one's buttons light up as you get to it:
 //   A  burn the cd: starts by itself. The disc spins up in the big circle while a ring fills
 //      round it from the A ball; burning = packing the mixtape into a small .txt file
-//   B  download .txt file / download ur mix (the same file): lights up once the burn is done
-//   C  attach & send thru ur email: lights up once you've downloaded it. Type their email, then
+//   B  download .txt file: lights up once the burn is done ("download ur mix" = a folder: the .txt + the cd art as PNGs)
+//   C  attach & send thru ur email: lights up once you've downloaded either. Type their email, then
 //      "open my email" opens your own email app with the message written (subject "a cd 4 u");
 //      you attach the file and send it
 import { h } from '../ui/components.js';
@@ -38,7 +38,7 @@ export function emailBody({ from, fileName }) {
   ].join('\n');
 }
 
-/** api: { world, setStep(id), getPacked() → { packed, report }, onSent(), burnSpin(speed) } */
+/** api: { world, setStep(id), getPacked() → { packed, report }, onSent(), burnSpin(speed), downloadArt() } */
 export function createSendUI(api) {
   const { world } = api;
   const kit = createArtKit({ dir: 'send', W: ART_W, H: ART_H, BOX, POLY, cls: 'sd' });
@@ -48,12 +48,12 @@ export function createSendUI(api) {
 
   // ---------- artwork, back → front ----------
   const A = [], B = [], C = [];
-  B.push(button('dlmix', { label: 'Download ur mix', onClick: () => download() }));
+  B.push(button('dlmix', { label: 'Download ur mix: the .txt + the cd art as PNGs', onClick: () => saveArt() }));
   layer(img('fields'));
   C.push(button('open', { label: 'Open my email', onClick: () => openEmail() }));
   A.push(button('ballA', { label: 'A: burn the cd', onClick: () => burn() }));
   A.push(button('ballA2', { label: 'A: burning', onClick: () => burn() }));
-  B.push(button('ballDl', { label: 'Download ur mix', onClick: () => download() }));
+  B.push(button('ballDl', { label: 'Download ur mix: the .txt + the cd art as PNGs', onClick: () => saveArt() }));
   C.push(button('ballC', { label: 'C: send it thru ur email', onClick: () => openEmail() }));
   B.push(button('ballB', { label: 'B: download the .txt file', onClick: () => download() }));
   A.push(button('burn', { label: 'Burn the cd', onClick: () => burn() }));
@@ -173,6 +173,23 @@ export function createSendUI(api) {
     api.onSent();
     if (step < 2) { step = 2; show(); }
     status.textContent = `downloaded ${file.name}`;
+  }
+
+  // "download ur mix": a folder with the .txt + the cd art as PNGs. Either download moves you on to C
+  let savingArt = false;
+  async function saveArt() {
+    if (savingArt) return;
+    savingArt = true;
+    const was = status.textContent;
+    status.textContent = 'saving the cd art …';
+    try {
+      await api.downloadArt();
+      // the folder has the .txt in it too, so it counts as downloading the cd: on to C (email)
+      api.onSent();
+      if (step < 2) { step = 2; show(); }
+      status.textContent = 'saved ur mix · now email it';
+    } catch (e) { console.warn(e); status.textContent = was; }
+    savingArt = false;
   }
 
   function openEmail() {

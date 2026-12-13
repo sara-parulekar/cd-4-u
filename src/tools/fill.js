@@ -97,8 +97,12 @@ function chrome(ctx, op, W, H) {
 
 /** Film grain over a base colour. sc = amount 1–100. */
 function grain(ctx, op, W, H) {
-  color(ctx, op, W, H);
-  const img = ctx.getImageData(0, 0, W, H);
+  // (made on its own canvas, then drawn in: works on a bigger, scaled copy too, e.g. the art download)
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  color(g, op, W, H);
+  const img = g.getImageData(0, 0, W, H);
   const d = img.data;
   const r = mulberry32(op.s);
   const amt = (op.sc ?? 40) * 1.6;
@@ -106,7 +110,8 @@ function grain(ctx, op, W, H) {
     const n = (r() + r() - 1) * amt; // triangular noise looks more like film
     d[i] += n; d[i + 1] += n; d[i + 2] += n;
   }
-  ctx.putImageData(img, 0, 0);
+  g.putImageData(img, 0, 0);
+  ctx.drawImage(c, 0, 0, W, H);
 }
 
 /** Holographic foil: pastel rainbow sweeps + a sheen band + seeded glitter. */

@@ -230,6 +230,9 @@ export function mountIntro({ draft, stage, glass }) {
   // ---------- turning the disc in the drive ----------
   let yaw = 0, pitch = REST_PITCH, vYaw = 0, vPitch = 0;
   let dragging = false, last = null;
+  // "drop ur cd file here / to play the mix" shows (with a blue glow) only while the pointer is over the drive
+  spot.addEventListener('pointerenter', () => document.body.classList.add('ip-spot-hover'));
+  spot.addEventListener('pointerleave', () => document.body.classList.remove('ip-spot-hover'));
   spot.addEventListener('pointerdown', (e) => {
     if (!inDrive || inDrive.fly) { if (!inDrive && !cd?.disc.fly) picker.click(); return; } // empty drive: choose a cd
     endTrick();

@@ -176,7 +176,7 @@
         
 <text class="cls-4" transform="translate(204.38 349.34) scale(1.04 1)"><tspan x="0" y="0">eject</tspan><tspan x="0" y="10">cd</tspan></text>
         
-<text id="ip-insert" class="cls-2" transform="translate(345.21 349.18) scale(1.04 1)"><tspan x="0" y="0">INSERT NEW CD</tspan></text>
+<text id="ip-insert" class="cls-2" transform="translate(405.6 339.5) scale(1.04 1)" text-anchor="middle"><tspan x="0" y="0">drop ur cd file here</tspan><tspan x="0" y="13">to play the mix</tspan></text>
         
 <text class="cls-3" transform="translate(687.7 319.79) scale(1.04 1)"><tspan x="0" y="0">new</tspan><tspan x="0" y="10" xml:space="preserve">     mix</tspan></text>
       

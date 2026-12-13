@@ -59,3 +59,16 @@ body.ip-dragging .ip-drop-ring { opacity: 1; animation: ip-drop-spin 7s linear i
 @keyframes ip-drop-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { body.ip-dragging .ip-drop-ring { animation: none; } }
 .ip-text text { transition: opacity .3s ease; }
+
+/* "drop ur cd file here / to play the mix": hidden until you hover the drive (or drag a file over the page), then it fades in with a blue glow.
+   (intro.js hides it outright, inline, once a cd is in) */
+#ip-insert { opacity: 0; transition: opacity .25s ease, filter .25s ease; filter: none; }
+body.ip-spot-hover #ip-insert, body.ip-dragging #ip-insert {
+  opacity: 1;
+  filter: drop-shadow(0 0 2px rgba(120, 200, 255, 1)) drop-shadow(0 0 5px rgba(0, 140, 255, .95)) drop-shadow(0 0 10px rgba(0, 110, 255, .8));
+  animation: ip-insert-glow 1.6s ease-in-out infinite;
+}
+@keyframes ip-insert-glow {
+  50% { filter: drop-shadow(0 0 3px rgba(160, 220, 255, 1)) drop-shadow(0 0 8px rgba(0, 150, 255, 1)) drop-shadow(0 0 16px rgba(0, 120, 255, .9)); }
+}
+@media (prefers-reduced-motion: reduce) { body.ip-spot-hover #ip-insert, body.ip-dragging #ip-insert { animation: none; } }

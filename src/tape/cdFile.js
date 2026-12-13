@@ -21,8 +21,8 @@ export function cdFileText({ packed, to = '', from = '' }) {
     '--- cd ---', ...lines, '--- end ---', ''].join('\n');
 }
 
-/** A file name like for-maya.txt */
-export const cdFileName = (to) => `${(to ? `for-${to}` : 'mixtape').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mixtape'}.txt`;
+/** A file name like CD4maya.txt (the name as they typed it, minus anything a file name can't hold); CD4U.txt with no name */
+export const cdFileName = (to) => `CD4${String(to ?? '').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'U'}.txt`;
 
 /**
  * Read a burned cd (or anything with a mixtape link / code in it).

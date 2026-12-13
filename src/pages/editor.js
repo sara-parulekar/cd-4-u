@@ -29,6 +29,8 @@ import { STAGE_CIRCLE as BUILD_CIRCLE } from './buildArt.js';
 import { createPreviewUI } from './previewUI.js';
 import { createSendUI } from './sendUI.js';
 import { addHomeButton } from './artKit.js';
+import { downloadArt } from '../tape/artExport.js';
+import { cdFileName, cdFileText } from '../tape/cdFile.js';
 import { createDiscModel } from '../three/discModel.js';
 import { DISC } from '../three/caseRig.js';
 import { STAGE_CIRCLE } from './caseArt.js';
@@ -310,6 +312,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     viewPart: (id) => viewPart(id),
     surfaceCanvas: (id) => surfaces.get(id)?.canvas ?? null,
     discInPlayer: () => rig.discAway,
+    downloadArt: () => saveArt(),
   });
   // ---------- the Send page (send.svg): burn → download → email ----------
   const sendUI = friend ? null : createSendUI({
@@ -317,6 +320,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     getPacked: () => { const data = getData(); return { packed: compress(data), report: sizeReport(data) }; },
     onSent: () => markSent(),
     burnSpin: (v) => { sendSpin = v; },
+    downloadArt: () => saveArt(),
   });
   const worldLeft = h('aside', { class: 'dock dock--left dock--world' }, panels.left.el);
   const worldRight = h('aside', { class: 'dock dock--right dock--world' }, panels.right.el);
@@ -530,6 +534,14 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
   }
   // the CD4U ball on every page: back to the home screen (the intro). The mix stays saved as the
   // draft, so the intro offers to continue it
+  // "download ur mix" (Preview and Send): a folder (a .zip): the burned cd (CD4name.txt) + the cd's art as big PNGs
+  function saveArt() {
+    const to = (world.modules.find((m) => m.type === 'about')?.data?.to ?? '').trim();
+    const from = (world.modules.find((m) => m.type === 'about')?.data?.from ?? '').trim();
+    const name = cdFileName(to); // CD4maya.txt: the burned cd goes in the folder too
+    const txt = cdFileText({ packed: compress(getData()), to, from });
+    return downloadArt(surfaces, name.replace(/\.txt$/, ''), [{ name, blob: new Blob([txt], { type: 'text/plain' }) }]);
+  }
   function goHome() {
     if (!friend) tick(true);
     saving = false;

@@ -8,7 +8,8 @@
 //              3 spine L · 4 disc · 5 spine R · 6 tray · 7 under · 8 back); the black screen: the playlist
 //   centre     the 3D case. Click it to open / close it, drag to turn it
 //   right      liner notes · to · from (read only) · the note, in the black orb
-//   bottom     the 3D cd player (the disc flies in from the case when the page opens) · eject / insert
+//   bottom     the 3D cd player (the disc flies in from the case when the page opens). Pause ejects the cd,
+//              play puts it back in · "download ur mix": a folder (.zip) with the burned cd (.txt) + the art as big PNGs
 import { h } from '../ui/components.js';
 import { ART_W, ART_H, BOX, POLY, STAGE_CIRCLE, RADIO_RECT, RIGHT_ORB, SCREEN, SCREEN_RADIUS } from './previewArt.js';
 import { createArtKit } from './artKit.js';
@@ -22,7 +23,7 @@ const circleBox = ([cx, cy, r]) => [cx - r, cy - r, r * 2, r * 2];
 
 /**
  * api: { world, friend, setStep(id), newMix(), playback, viewPart(id) → 'flat' | '3d', surfaceCanvas(id),
- *        discInPlayer() }
+ *        discInPlayer(), downloadArt() }
  */
 export function createPreviewUI(api) {
   const { world, friend } = api;
@@ -36,10 +37,10 @@ export function createPreviewUI(api) {
   document.body.append(backRoot, root);
 
   // ---------- artwork, back → front ----------
-  const ejectBtn = button('eject', { label: 'Eject the cd', onClick: () => toggleDisc() });
+  button('eject', { label: 'Download ur mix: the .txt + the cd art as PNGs', onClick: () => saveArt() });
   button('rew', { label: 'Back to the start of the track', onClick: () => radio.restart() });
   button('fwd', { label: 'Next track', onClick: () => radio.next() });
-  const playBtn = button('play', { label: 'Play', onClick: () => radio.toggle() });
+  const playBtn = button('play', { label: 'Play', onClick: () => playPause() });
   const radioFill = layer(img('radio-fill', BOX['radio-fill'], 'bp-radio-fill'));
   const nums = PARTS.map((id, i) => button(`n${i + 1}`, { label: `${i + 1}: view ${PART_NAMES[id]}`, onClick: () => view(id) }));
   const viewBtn = button('view', { label: 'View ur cd: the whole case', onClick: () => view('all') });
@@ -116,30 +117,43 @@ export function createPreviewUI(api) {
     g.restore();
   }
 
-  // ---------- eject / insert ----------
-  let busy = false;
-  async function toggleDisc() {
+  // ---------- play / pause: the cd goes in and out with the music ----------
+  // pause → the music stops and the cd ejects back to the case; play → the cd goes back in and plays.
+  // (with no playlist, the button just takes the cd out / puts it in)
+  let busy = false, musicOn = false, radioReady = false, glyphTick = 0; // (the glyph follows the cd as it flies in)
+  async function playPause() {
     if (busy) return;
     busy = true;
     const inPlayer = api.discInPlayer();
-    if (inPlayer) {
+    const on = radioReady ? musicOn : inPlayer;
+    if (on) {
       radio.pause();
       if (part === 'disc' || part === 'under') view('all');
-      setEjectText(false);
-      await api.playback.eject();
+      if (inPlayer) await api.playback.eject();
     } else {
-      setEjectText(true);
+      radio.play(); // straight away, while the click still counts as the user's: the cd flies in meanwhile
       if (part !== 'all') view('all');
-      await api.playback.play();
-      radio.play();
+      if (!inPlayer) await api.playback.play();
     }
     busy = false;
+    showGlyph();
   }
-  function setEjectText(inserted) {
-    const t = text.el('pv-eject');
-    if (t) t.textContent = inserted ? 'eject cd' : 'insert cd';
-    const l = inserted ? 'Eject the cd' : 'Insert the cd';
-    ejectBtn.hit.title = l; ejectBtn.hit.setAttribute('aria-label', l);
+  function showGlyph() {
+    const on = radioReady ? musicOn : api.discInPlayer();
+    glyphPlay.classList.toggle('bp-hidden', on);
+    glyphPause.classList.toggle('bp-hidden', !on);
+    playBtn.hit.title = on ? 'Pause (ejects the cd)' : 'Play (puts the cd in)';
+    playBtn.hit.setAttribute('aria-label', playBtn.hit.title);
+  }
+
+  // ---------- download ur mix: the art ----------
+  let saving = false;
+  async function saveArt() {
+    if (saving) return;
+    saving = true;
+    now.textContent = 'saving the cd art …';
+    try { await api.downloadArt(); now.textContent = 'saved the cd art'; } catch (e) { console.warn(e); now.textContent = 'couldn’t save the art'; }
+    saving = false;
   }
 
   // ---------- the radio (the playlist on the screen, driven by the transport) ----------
@@ -150,16 +164,15 @@ export function createPreviewUI(api) {
   listWrap.style.height = `${PLAYER_H}px`;
   const listEmpty = h('div', { class: 'bp-list-empty' }, h('b', {}, 'tracklist'), h('span', {}, friend ? 'no playlist on this one' : 'add a spotify playlist on the build page'));
   const shield = h('div', { class: 'bp-shield', title: 'Play / pause', 'data-cursor': 'hand' });
-  shield.addEventListener('click', () => radio.toggle());
+  shield.addEventListener('click', () => playPause());
   screen.append(listEmpty, listWrap, shield);
   new ResizeObserver(() => screen.style.setProperty('--bp-k', (screen.clientWidth / PLAYER_W).toFixed(4))).observe(screen);
   const radio = createRadio({
     mount: listWrap,
     onState: ({ playing, position, duration, title, ready }) => {
-      glyphPlay.classList.toggle('bp-hidden', playing);
-      glyphPause.classList.toggle('bp-hidden', !playing);
-      playBtn.hit.title = playing ? 'Pause' : 'Play';
-      playBtn.hit.setAttribute('aria-label', playBtn.hit.title);
+      musicOn = playing;
+      radioReady = ready;
+      showGlyph();
       const f = duration ? Math.min(1, position / duration) : 0;
       radioFill.style.clipPath = `inset(0 ${(100 - (3 + f * 96)).toFixed(1)}% 0 0)`;
       const t = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
@@ -182,7 +195,6 @@ export function createPreviewUI(api) {
     text.ready.then(() => {
       fit(text.el('pv-to'), (about.to ?? '').trim());
       fit(text.el('pv-from'), (about.from ?? '').trim());
-      setEjectText(true);
       if (friend) for (const id of ['pv-build', 'pv-send']) text.el(id)?.remove();
     });
     const note = n.text && n.text !== SAMPLE_NOTE ? n.text : '';
@@ -193,8 +205,8 @@ export function createPreviewUI(api) {
 
   return {
     root, backRoot, art,
-    enter() { sync(); part = 'all'; viewBtn.on(true); nums.forEach((b) => b.on(false)); flat.hidden = true; pop.hidden = true; },
-    leave() { radio.pause(); flat.hidden = true; pop.hidden = true; },
+    enter() { sync(); showGlyph(); clearInterval(glyphTick); glyphTick = setInterval(showGlyph, 400); part = 'all'; viewBtn.on(true); nums.forEach((b) => b.on(false)); flat.hidden = true; pop.hidden = true; },
+    leave() { clearInterval(glyphTick); radio.pause(); flat.hidden = true; pop.hidden = true; },
     sync,
     /** Where the big circle and the player's square are on screen (px). */
     stageCircle: () => kit.circleOnScreen(STAGE_CIRCLE),

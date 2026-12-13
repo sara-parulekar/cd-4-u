@@ -310,7 +310,9 @@ export async function createCaseRig(stage, { glass = 'physical' } = {}) {
     rig.rotation.x = Math.sin(t * 0.41 + 1) * 0.05 * a;
     rig.rotation.z = Math.sin(t * 0.33 + 2) * 0.025 * a;
     // disc spin + gentle bob while floating out of the case
-    platter.rotation.z -= anim.spinSpeed * sdt;
+    // (not while the disc is held for painting: an eject's spin-up that's still easing in mustn't win)
+    if (anim.hold && !anim.away) anim.spinSpeed = 0;
+    else platter.rotation.z -= anim.spinSpeed * sdt;
     if (anim.discOut && !anim.away && !anim.hold && !anim.busy) disc.position.y = ejectTarget.y + Math.sin(t * 1.3) * 0.04;
     // shadow follows the float
     shadow.position.x = rig.position.x;
