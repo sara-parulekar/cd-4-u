@@ -55,10 +55,7 @@ if (params.has('debug')) {
     const { mountEditor } = await import('./pages/editor.js');
     const ed = await mountEditor({ app, stage, status, params, friend: true });
     await ed.loadTape(link.data);
-    ed.setStep('preview');
-    const replay = h('button', { class: 'made-with made-with--replay', type: 'button' }, '↺ play it again');
-    replay.addEventListener('click', () => ed.replay());
-    document.body.append(replay, h('a', { class: 'made-with', href: home }, 'made with cd-r 4 u · burn your own →'));
+    ed.setStep('preview'); // the Preview page, without build / send: "click to make a new mix" leads home
   }
 } else {
   // ---------- intro → editor ----------

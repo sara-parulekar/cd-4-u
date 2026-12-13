@@ -1,28 +1,31 @@
 /* The Case page (pages/caseUI.js), built from case interface.svg. Like the intro, the artboard keeps
    its proportions and scales to fit the window; nothing reflows. Positions are % of the 1397 × 880
-   artboard. Stack: .cp-bg (z 20) · the 3D canvas (z 21) · .cp-root (z 22). */
+   artboard. Stack: .cp-bg (z 20) · (.pv-back) · the 3D canvas (z 21) · .cp-root / .bp-root / .pv-root / .sd-root (z 22).
+   One page shows per step: case → .cp-root · world (02 build) → .bp-root · preview → .pv-root · send → .sd-root */
 
 body.cp-on:not([data-step="case"]) .cp-root,
 body.cp-on:not([data-step="world"]) .bp-root,
-body.cp-on:not([data-step="case"]):not([data-step="world"]) .cp-bg { display: none; }
-body.cp-on:is([data-step="case"], [data-step="world"]) .topbar,
-body.cp-on:is([data-step="case"], [data-step="world"]) .dock--case,
-body.cp-on:is([data-step="case"], [data-step="world"]) .hint { display: none !important; }
+body:not([data-step="preview"]) .pv-root, body:not([data-step="preview"]) .pv-back,
+body:not([data-step="send"]) .sd-root,
+body.cp-on:not([data-step="case"]):not([data-step="world"]):not([data-step="preview"]):not([data-step="send"]) .cp-bg { display: none; }
+body.cp-on .topbar, body.cp-on .dock, body.cp-on .hint, body.cp-on .pane-switch { display: none !important; }
+body.cp-on .world, body.cp-on .world-bg, body.cp-on .send, body.cp-on .made-with { display: none !important; }
 /* (not while the intro is up: the intro puts the canvas above its own background) */
-body.cp-on:is([data-step="case"], [data-step="world"]):not(.intro-on) #viewport { inset: 0 !important; height: auto !important; z-index: 21; }
+body.cp-on:not(.intro-on) #viewport { inset: 0 !important; height: auto !important; z-index: 21 !important; }
 
-.cp-bg, .cp-root, .bp-root { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.cp-bg, .cp-root, .bp-root, .pv-root, .pv-back, .sd-root { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
 .cp-bg { z-index: 20; background: #010618; }
-.cp-root, .bp-root { z-index: 22; }
+.cp-root, .bp-root, .pv-root, .sd-root { z-index: 22; }
+.pv-back { z-index: 20; }
 
-.cp-bg, .cp-root, .bp-root { --bgw: min(100vw, calc(100vh * 1366 / 726.37)); } /* the intro's artboard size */
+.cp-bg, .cp-root, .bp-root, .pv-root, .pv-back, .sd-root { --bgw: min(100vw, calc(100vh * 1366 / 726.37)); } /* the intro's artboard size */
 /* the intro's background (Asset 1), at exactly the size and place it has on the intro */
 .cp-bgart { position: relative; width: var(--bgw); aspect-ratio: 1366 / 726.37; }
 .cp-bgart img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* the case artboard sits inside that glowing screen: 92 % of its height */
 .cp { position: relative; aspect-ratio: 1397 / 880; width: calc(var(--bgw) * 726.37 / 1366 * .92 * 1397 / 880); }
 
-.cp img, .bp img { display: block; user-select: none; -webkit-user-drag: none; }
+.cp img, .bp img, .pv img, .sd img { display: block; user-select: none; -webkit-user-drag: none; }
 .cp-img { position: absolute; pointer-events: none; }
 
 /* buttons: the light version fades in on hover (and stays while selected) */
@@ -152,3 +155,50 @@ body.cc-on, body.cc-on * { cursor: none !important; }
 .bp-list-empty b { font-weight: 400; font-size: 1.15em; }
 .bp-list-empty span { opacity: .6; }
 .bp-list-empty[hidden] { display: none; }
+
+/* ---------- the Preview page (pages/previewUI.js), 1408 × 872; also the friend's view ---------- */
+.pv { position: relative; aspect-ratio: 1408 / 872; width: calc(var(--bgw) * 726.37 / 1366 * .92 * 1408 / 872); }
+.pv .cp-btn[src*="/glyph"] { pointer-events: none; }
+.pv-now { justify-content: flex-start; padding-left: 4px; }
+.pv-orb { display: grid; place-items: center; }
+.pv-note { width: 66%; max-height: 62%; overflow: hidden; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff; pointer-events: none;
+  font: 400 clamp(6px, .66vw, 11px) Michroma, var(--font-ui); line-height: 1.5; letter-spacing: .02em;
+  text-shadow: 0 0 2px #000, 0 0 6px #000, 0 0 10px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 120, 255, .6); }
+.pv-note.is-empty { opacity: .55; }
+.pv-flat { position: absolute; border-radius: 50%; pointer-events: auto; cursor: pointer; animation: pv-flat-in .35s ease both;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .5)) drop-shadow(0 6px 18px rgba(0, 0, 0, .7)); }
+.pv-flat[hidden] { display: none; }
+.pv-flat canvas { display: block; width: 100%; height: 100%; animation: pv-flat-spin 14s linear infinite; }
+@keyframes pv-flat-in { from { opacity: 0; transform: scale(.85); } }
+@keyframes pv-flat-spin { to { transform: rotate(360deg); } }
+.pv-pop { gap: 6px; }
+.pv-pop__row { display: flex; gap: 6px; margin-top: 2px; }
+.pv-pop__btn { flex: 1; padding: 5px 6px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; letter-spacing: .06em; color: #dbe9ff;
+  background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(160, 200, 255, .35); }
+.pv-pop__btn:hover { background: rgba(255, 255, 255, .16); }
+.pv-pop__btn--go { color: #fff; background: linear-gradient(#2f8cff, #0a4fc4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 8px rgba(0, 120, 255, .6); }
+/* while the disc flies from the case to the player, keep the canvas under the page's chrome */
+body.cp-on.disc-flight #viewport { z-index: 21 !important; }
+
+/* ---------- the Send page (pages/sendUI.js), 1423 × 880 ---------- */
+.sd { position: relative; aspect-ratio: 1423 / 880; width: calc(var(--bgw) * 726.37 / 1366 * .92 * 1423 / 880); }
+.sd .cp-btn.is-off, .sd .cp-hi.is-off { filter: brightness(.45) saturate(.4); }
+.sd .cp-btn.bp-red { filter: hue-rotate(150deg) saturate(1.6) brightness(1.05); }
+.sd-ringwrap { position: absolute; pointer-events: none; }
+.sd-ring { display: block; width: 100%; height: 100%; overflow: visible; }
+.sd-ring circle { transition: stroke-dasharray .08s linear; }
+.sd-status { position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: none; white-space: nowrap;
+  color: #fff; font: 400 clamp(6px, .6vw, 10px) Michroma, var(--font-ui); letter-spacing: .05em; text-shadow: 0 0 6px rgba(0, 140, 255, .95), 0 0 2px #000; }
+.sd-email { text-align: left; }
+.sd-help { gap: 5px; }
+
+/* the CD4U ball on every page: home (pages/artKit.js addHomeButton) */
+.cp-home { z-index: 3; }
+.cp-home-hi { z-index: 3; }
+/* Send: after the email opens, the CD4U ball (home) glows and pulses */
+.sd-homeglow { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .6s ease; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(200, 240, 255, 1) 0, rgba(200, 240, 255, 1) 31%, rgba(90, 200, 255, .95) 36%, rgba(0, 140, 255, .6) 43%, rgba(0, 90, 255, .2) 53%, rgba(0, 70, 255, 0) 64%); }
+.sd-homeglow.is-on { opacity: 1; animation: sd-home-pulse 1.4s ease-in-out infinite; }
+@keyframes sd-home-pulse { 0%, 100% { transform: scale(.9); opacity: .55; } 50% { transform: scale(1.12); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sd-homeglow.is-on { animation: none; } }
+.sd-email { font-size: clamp(6px, .6vw, 10px); text-overflow: ellipsis; }

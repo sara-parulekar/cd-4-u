@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1397 880" class="cp-text" aria-hidden="true"><style>.cls-6{fill:#fff;font-family:Michroma,sans-serif;font-size:10px}.cls-5{letter-spacing:-.03em}</style>
 <text class="cls-6" transform="translate(284.88 201.04) rotate(-11.62) scale(1.04 1)"><tspan x="0" y="0">cd + case</tspan></text>
         
-<text class="cls-6" transform="translate(1018.847 141.3545) rotate(-.8639) scale(1.04 1)"><tspan class="cls-5" x="0" y="0">t</tspan><tspan x="6.02" y="0">oolbar</tspan></text>
+<text class="cls-6" transform="translate(1018.847 141.3545) rotate(-.8639) scale(1.04 1)"><tspan x="0" y="0">toolbar</tspan></text>
         
 <text class="cls-6" transform="translate(274.27 236.07) scale(1.04 1)"><tspan x="0" y="0">front</tspan></text>
         
@@ -61,7 +61,7 @@
         
 <text class="cls-6" transform="translate(581.76 72.26) scale(1.04 1)"><tspan x="0" y="0">02 build</tspan></text>
         
-<text class="cls-6" transform="translate(745.15 72.26) scale(1.04 1)"><tspan x="0" y="0">03 previ</tspan><tspan class="cls-5" x="52.27" y="0">e</tspan><tspan x="59.61" y="0">w</tspan></text>
+<text class="cls-6" transform="translate(745.15 72.26) scale(1.04 1)"><tspan x="0" y="0">03 preview</tspan></text>
         
 <text class="cls-6" transform="translate(924.19 72.26) scale(1.04 1)"><tspan x="0" y="0">04 send</tspan></text>
         

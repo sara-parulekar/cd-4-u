@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1408 872" class="pv-text" aria-hidden="true"><defs><style xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+      .cls-1 {
+        mix-blend-mode: multiply;
+      }
+
+      .cls-1, .cls-2 {
+        opacity: .75;
+      }
+
+      .cls-3 {
+        isolation: isolate;
+      }
+
+      .cls-4 {
+        letter-spacing: 0em;
+      }
+
+      .cls-5 {
+        letter-spacing: 0em;
+      }
+
+      .cls-6 {
+        filter: url(#outer-glow-1);
+      }
+
+      .cls-6, .cls-7 {
+        fill: #fff;
+        font-family: Michroma-Regular, Michroma;
+        font-size: 10px;
+      }
+
+      .cls-8 {
+        letter-spacing: -.02em;
+      }
+
+      .cls-9 {
+        letter-spacing: -.03em;
+      }
+
+      .cls-10 {
+        letter-spacing: -.03em;
+      }
+
+      .cls-11 {
+        letter-spacing: -.03em;
+      }
+
+      .cls-2 {
+        mix-blend-mode: screen;
+      }
+    </style>
+    </defs>
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(298.23 186.78) scale(1.04 1)"><tspan x="0" y="0">view ur cd</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-6" transform="translate(900.35 48.72)"><tspan x="0" y="0">click to make</tspan><tspan x="0" y="10" xml:space="preserve">          a new mix</tspan><tspan x="0" y="20">&lt;&lt;&lt;</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(290.91 228.13) scale(1.04 1)"><tspan x="0" y="0">1</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(202.22 245.73) scale(1.04 1)"><tspan x="0" y="0">2</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(262.08 271.35) scale(1.04 1)"><tspan x="0" y="0">4</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(157.01 280.25) scale(1.04 1)"><tspan x="0" y="0">3</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(223.98 306.84) scale(1.04 1)"><tspan x="0" y="0">5</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(191.6 340.65) scale(1.04 1)"><tspan x="0" y="0">6</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(236.7 366.74) scale(1.04 1)"><tspan x="0" y="0">7</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(112.04 357.24) scale(1.04 1)"><tspan x="0" y="0">8</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(1066.7623 182.8977) rotate(-.864) scale(1.04 1)"><tspan x="0" y="0">liner notes</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(394.41 816.22) rotate(-.86) scale(1.04 1)" id="pv-eject"><tspan x="0" y="0">eject cd</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(1071.1551 242.5954) rotate(-.864) scale(1.04 1)"><tspan x="0" y="0">to:</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(1079.0574 254.6362) rotate(-.864) scale(1.04 1)" id="pv-to"><tspan x="0" y="0">???</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(1245.9647 254.6367) rotate(-.864) scale(1.04 1)" id="pv-from"><tspan x="0" y="0">???</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(1233.0479 242.5952) rotate(-.864) scale(1.04 1)"><tspan x="0" y="0">from:</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(53.05 64.13) scale(1.04 1)" id="pv-build"><tspan x="0" y="0">&lt;&lt; build</tspan></text>
+        
+<text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(1293.0381 64.1284) scale(1.04 1)" id="pv-send"><tspan x="0" y="0">send &gt;&gt;</tspan></text>
+        
+</svg>

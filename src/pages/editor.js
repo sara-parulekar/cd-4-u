@@ -21,12 +21,16 @@ import { applyCursor, sparkleTrail } from '../world/extras.js';
 import { serialize, deserialize, compress, sizeReport } from '../tape/tape.js';
 import { writeDraft, clearDraft } from '../tape/draft.js';
 import { preloadPhotos } from '../tools/scan.js';
-import { createSendPage } from './send.js';
 import { createPlayback } from '../world/playback.js';
 import { createCaseUI, caseAsset } from './caseUI.js';
 import { siteCursor } from '../ui/cursor.js';
 import { createBuildUI } from './buildUI.js';
 import { STAGE_CIRCLE as BUILD_CIRCLE } from './buildArt.js';
+import { createPreviewUI } from './previewUI.js';
+import { createSendUI } from './sendUI.js';
+import { addHomeButton } from './artKit.js';
+import { createDiscModel } from '../three/discModel.js';
+import { DISC } from '../three/caseRig.js';
 import { STAGE_CIRCLE } from './caseArt.js';
 import { STICKERS } from '../stickers/library.js';
 import { newSeed } from '../tools/util.js';
@@ -253,7 +257,15 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     stage, container: document.getElementById('viewport'),
     meshes: built.meshes, occluders: built.occluders, surfaces, painter,
     getSelected: () => state.surface,
-    onSelect: (id) => { if (document.body.dataset.step === 'world') { rig.ensure(rig.state === 'closed' ? 'open' : 'closed'); return; } if (caseUI) { if (id !== state.view) caseUI.selectView(id); } else if (id !== state.surface) selectSurface(id); },
+    onSelect: (id) => {
+      if (document.body.dataset.step === 'preview') { // click the case: open / close it (the disc may be off in the player)
+        if (playback.playing || rig.busy) return;
+        const away = rig.discAway, open = rig.lidDeg > 1;
+        rig.hold(false);
+        rig.ensure(open ? (away ? 'lid-closed' : 'closed') : (away ? 'lid-open' : 'open'));
+        return;
+      }
+      if (document.body.dataset.step === 'world') { rig.ensure(rig.state === 'closed' ? 'open' : 'closed'); return; } if (caseUI) { if (id !== state.view) caseUI.selectView(id); } else if (id !== state.surface) selectSurface(id); },
     canPaint: () => !rig.busy && !!current() && document.body.dataset.step === 'case',
     paintAny: () => state.view === 'all',
     onActivate: (id) => setActive(id),
@@ -287,6 +299,25 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
 
   // ---------- the Build page (build interface.svg): playlist, liner notes, radio ----------
   const buildUI = friend ? null : createBuildUI({ world, rig, setStep: (id) => setStep(id), onChange: () => {} });
+  if (friend && !document.querySelector('.cp-bg')) { // the friend has no Case page: the same background, here
+    document.body.append(h('div', { class: 'cp-bg', 'aria-hidden': 'true' }, h('div', { class: 'cp-bgart' }, h('img', { src: caseAsset('screen-bg.jpg'), alt: '', draggable: 'false' }))));
+    document.body.classList.add('cp-on');
+  }
+  // ---------- the Preview page (preview.svg): the case, the player, the playlist. Also the friend's view ----------
+  const previewUI = createPreviewUI({
+    world, friend, setStep: (id) => setStep(id), newMix: () => newMix(), goHome: () => goHome(),
+    playback: { play: () => playback.play(), eject: () => playback.eject() },
+    viewPart: (id) => viewPart(id),
+    surfaceCanvas: (id) => surfaces.get(id)?.canvas ?? null,
+    discInPlayer: () => rig.discAway,
+  });
+  // ---------- the Send page (send.svg): burn → download → email ----------
+  const sendUI = friend ? null : createSendUI({
+    world, setStep: (id) => setStep(id),
+    getPacked: () => { const data = getData(); return { packed: compress(data), report: sizeReport(data) }; },
+    onSent: () => markSent(),
+    burnSpin: (v) => { sendSpin = v; },
+  });
   const worldLeft = h('aside', { class: 'dock dock--left dock--world' }, panels.left.el);
   const worldRight = h('aside', { class: 'dock dock--right dock--world' }, panels.right.el);
   app.append(worldLeft, worldRight);
@@ -295,6 +326,12 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
   /** Case page: centre the case in the big circle and size it to the circle. */
   function fitCaseCircle() {
     const step = document.body.dataset.step;
+    if (step === 'preview' || step === 'send') { // a fixed camera: the 3D goes into the page's frames (stage3d)
+      stage.camera.clearViewOffset();
+      stage.camera.zoom = 1;
+      stage.camera.updateProjectionMatrix();
+      return true;
+    }
     const ui = step === 'case' ? caseUI : step === 'world' ? buildUI : null;
     if (!ui) return false;
     const c = ui.stageCircle(step === 'case' ? STAGE_CIRCLE : BUILD_CIRCLE);
@@ -351,41 +388,161 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
   }
   // ================= steps: Case → World → Preview → Send =================
   const getData = () => serialize({ surfaces, tray: state.tray, world });
-  const send = createSendPage({
-    world,
-    getPacked: () => { const data = getData(); return { packed: compress(data), report: sizeReport(data) }; },
-    onSent: () => markSent(),
-    onNew: () => onNew?.(),
-    onBack: () => setStep('world'),
+  const playback = createPlayback({ stage, rig, view, world, stage3d });
+  // ---------- Preview / Send: the case and the player go into the page's frames ----------
+  const defaultSpin = () => Object.assign(stage3d.spin.display, { yaw: 0.35, pitch: 0.08, v: 0 });
+  function enter3d(kind) {
+    text.deselect();
+    rig.hold(false);
+    rig.setIdle(false);
+    stage3d.setRects((type) => {
+      if (kind !== 'preview') return null;
+      if (type === 'display') {
+        const c = previewUI.stageCircle();
+        return c && { rect: { left: c.x - c.r, top: c.y - c.r, width: 2 * c.r, height: 2 * c.r }, fill: 0.6 };
+      }
+      const r = previewUI.radioRect();
+      return r && { rect: r, fill: 0.86 };
+    });
+    if (!stage3d.active) { rig.ensure('closed'); stage3d.enter(); }
+    defaultSpin();
+    Object.assign(stage3d.spin.boombox, { yaw: -0.3, pitch: 0.06, v: 0 });
+    partTarget = null;
+  }
+  function leave3d() {
+    if (!stage3d.active) return;
+    playback.reset({ closeCase: false });
+    stage3d.setRects(null);
+    stage3d.exit();
+  }
+
+  // the numbers on the Preview page: turn the case (or open it) to show one part
+  const PART_VIEWS = {
+    all: { yaw: 0.35, pitch: 0.08, lid: 'closed' },
+    front: { yaw: 0, pitch: 0.02, lid: 'closed' },
+    inside: { yaw: -0.2, pitch: 0.05, lid: 'open' },
+    spineL: { yaw: Math.PI / 2, pitch: 0.05, lid: 'closed' },
+    spineR: { yaw: -Math.PI / 2, pitch: 0.05, lid: 'closed' },
+    back: { yaw: Math.PI, pitch: 0.05, lid: 'closed' },
+    tray: { yaw: 0.8, pitch: 0.12, lid: 'open' },
+    disc: { yaw: 0, pitch: 0, lid: 'ejected' },
+    under: { yaw: 0, pitch: 0, lid: 'ejected', flipped: true },
+  };
+  let partTarget = null;
+  function viewPart(id) {
+    const v = PART_VIEWS[id];
+    if (!v) return '3d';
+    const away = rig.discAway;
+    if (v.lid === 'ejected' && away) { partTarget = { yaw: 0.35, pitch: 0.08 }; return 'flat'; } // the disc is in the player
+    rig.hold(v.lid === 'ejected');
+    if (v.lid === 'ejected') rig.ensure('ejected', { flipped: !!v.flipped });
+    else if (away) rig.ensure(v.lid === 'open' ? 'lid-open' : 'lid-closed');
+    else rig.ensure(v.lid);
+    partTarget = { yaw: v.yaw, pitch: v.pitch };
+    return '3d';
+  }
+  stage.onFrame((dt) => {
+    if (!partTarget || !stage3d.active) return;
+    const sp = stage3d.spin.display;
+    sp.v = 0;
+    const turn = Math.PI * 2;
+    const goal = partTarget.yaw + Math.round((sp.yaw - partTarget.yaw) / turn) * turn; // the nearest way round
+    const k = 1 - Math.pow(0.02, dt);
+    sp.yaw += (goal - sp.yaw) * k;
+    sp.pitch += (partTarget.pitch - sp.pitch) * k;
+    if (Math.abs(goal - sp.yaw) < 0.002 && Math.abs(partTarget.pitch - sp.pitch) < 0.002) partTarget = null;
+  });
+  // drag the case (or the player) to turn it
+  document.getElementById('viewport').addEventListener('pointerdown', (e) => {
+    if (document.body.dataset.step !== 'preview' || !stage3d.active || e.button !== 0) return;
+    const c = previewUI.stageCircle(), r = previewUI.radioRect();
+    let type = null;
+    if (c && Math.hypot(e.clientX - c.x, e.clientY - c.y) < c.r) type = 'display';
+    else if (r && e.clientX > r.left && e.clientX < r.left + r.width && e.clientY > r.top && e.clientY < r.top + r.height) type = 'boombox';
+    if (!type) return;
+    const sp = stage3d.spin[type];
+    let lx = e.clientX, ly = e.clientY, lt = performance.now(), moved = 0;
+    const move = (ev) => {
+      const dx = ev.clientX - lx, dy = ev.clientY - ly;
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved < 4) return;
+      if (type === 'display') partTarget = null;
+      const dtm = Math.max(1, performance.now() - lt);
+      sp.yaw += dx * 0.012;
+      sp.pitch = Math.max(-0.6, Math.min(0.6, sp.pitch + dy * 0.006));
+      sp.v = (dx * 0.012) / (dtm / 1000);
+      lx = ev.clientX; ly = ev.clientY; lt = performance.now();
+    };
+    const up = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); };
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
   });
 
-  const playback = createPlayback({ stage, rig, view, world, stage3d });
-  function setPreview(on) {
-    const was = document.body.classList.contains('mode-preview');
-    document.body.classList.toggle('mode-preview', on);
-    view.setEditing(!on && !friend);
-    if (on) { text.deselect(); document.title = world.title || 'cd-r 4 u'; }
-    if (on && !was) requestAnimationFrame(() => playback.play()); // after the page has laid out
-    if (!on && was) playback.reset();
-  }
+  // the Send page's disc: the mixtape's own disc, spinning in the big circle while it burns
+  let sendDisc = null;
+  let sendSpin = 0;
+  stage.onFrame((dt) => {
+    const on = document.body.dataset.step === 'send' && stage3d.active && sendUI;
+    if (!on) { if (sendDisc) sendDisc.group.visible = false; return; }
+    if (!sendDisc) {
+      sendDisc = createDiscModel({ glass, labelMap: surfaces.get('disc')?.texture ?? null });
+      stage.scene.add(sendDisc.group);
+    }
+    const c = sendUI.stageCircle();
+    if (!c) return;
+    const { x, y, k } = stage3d.toWorld(c.x, c.y);
+    sendDisc.group.visible = true;
+    sendDisc.group.position.set(x, y, 0);
+    sendDisc.group.scale.setScalar((c.r * 0.8 * k) / DISC.outer);
+    sendDisc.group.rotation.set(-0.12, 0.1, 0);
+    sendDisc.platter.rotation.z -= sendSpin * dt;
+  });
+
   function setStep(id) {
-    if (id !== 'send') send.close();
-    if (id === 'case') { setPreview(false); setMode(false); }
+    const prev = document.body.dataset.step;
+    if (prev === 'world' && id !== 'world' && buildUI) { buildUI.leave(); rig.setIdle(caseUI?.idle ?? false); }
+    if (prev === 'preview' && id !== 'preview') previewUI.leave();
+    if (prev === 'send' && id !== 'send') sendUI?.leave();
+    if (id === 'case' || id === 'world') leave3d();
+    if (id === 'case') setMode(false);
     if (id === 'world') {
-      setPreview(false);
       if (buildUI) { setMode(false); text.deselect(); focus('all'); rig.setIdle(true); buildUI.enter(); } // the new Build page shows the case itself
       else setMode(true);
     }
-    if (id !== 'world' && document.body.dataset.step === 'world' && buildUI) { buildUI.leave(); rig.setIdle(caseUI?.idle ?? false); }
-    if (id === 'preview' || id === 'send') { setMode(true); setPreview(true); }
-    if (id === 'send') send.open();
+    if (id === 'preview' || id === 'send') {
+      if (document.body.classList.contains('mode-world')) setMode(false);
+      if (prev !== 'preview' || id !== 'preview') playback.reset({ closeCase: false });
+      enter3d(id);
+    }
     document.body.dataset.step = id;
+    if (id === 'preview') {
+      previewUI.enter();
+      document.title = world.title || 'cd-r 4 u';
+      requestAnimationFrame(() => playback.play()); // after the page has laid out: the disc flies into the player
+    }
+    if (id === 'send') sendUI?.enter();
     caseUI?.setStep(id);
     caseCursor?.update();
     stepper?.set(id);
     status.set(id.toUpperCase());
     layout.update();
     applyExtras();
+  }
+  // the CD4U ball on every page: back to the home screen (the intro). The mix stays saved as the
+  // draft, so the intro offers to continue it
+  function goHome() {
+    if (!friend) tick(true);
+    saving = false;
+    location.href = `${location.origin}${location.pathname}`;
+  }
+  if (caseUI) addHomeButton({ art: caseUI.art, W: 1397, H: 880, circle: [283.75, 71, 60], onClick: goHome });
+  if (buildUI) addHomeButton({ art: buildUI.art, W: 1419, H: 881, circle: [300, 67.5, 56], onClick: goHome });
+  if (sendUI) addHomeButton({ art: sendUI.art, W: 1423, H: 880, circle: [300, 67.5, 56], onClick: goHome });
+
+  function newMix() {
+    saving = false;
+    if (!friend) clearDraft();
+    location.href = `${location.origin}${location.pathname}`;
   }
   stepper?.onStep(setStep);
 
@@ -412,6 +569,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     }
     selectSurface(state.surface);
     buildUI?.sync();
+    previewUI.sync();
     applyExtras();
   }
 
@@ -435,6 +593,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     meter?.set(lastReport);
     caseUI?.setMeter(lastReport);
     buildUI?.setMeter(lastReport);
+    sendUI?.setMeter(lastReport);
   }
   function markSent() {
     sentJson = lastJson || JSON.stringify(getData());
@@ -449,7 +608,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     tick(true);
   }
 
-  window.editor = { rig, surfaces, stage, state, focus, selectSurface, painter, text, world, view, stage3d, setMode, setStep, getData, loadTape, tick, playback };
+  window.editor = { previewUI, sendUI, rig, surfaces, stage, state, focus, selectSurface, painter, text, world, view, stage3d, setMode, setStep, getData, loadTape, tick, playback };
   window.stage = stage;
   window.rig = rig;
 

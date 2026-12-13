@@ -249,17 +249,23 @@ export function createBuildUI(api) {
  * radio buttons. Spotify has no "next track" call, so next jumps to the end of the track and the
  * playlist moves on by itself. What's playing comes from the track's public oEmbed title.
  */
-function createRadio({ mount, onState, onNeedLink }) {
-  let ctl = null, api = null, wanted = null, loaded = null;
+// Spotify's iFrame API, loaded once and shared by every radio (Build and Preview each have one)
+let apiPromise = null;
+function spotifyApi() {
+  apiPromise ??= new Promise((resolve) => {
+    window.onSpotifyIframeApiReady = (IFrameAPI) => resolve(IFrameAPI);
+    document.head.append(h('script', { src: 'https://open.spotify.com/embed/iframe-api/v1', async: true }));
+  });
+  return apiPromise;
+}
+export function createRadio({ mount, onState, onNeedLink }) {
+  let ctl = null, api = null, wanted = null, loaded = null, making = false;
   const st = { playing: false, position: 0, duration: 0, title: '', ready: false };
   const emit = () => onState({ ...st });
   emit();
 
   function loadApi() {
-    if (api || window.__spotifyApiLoading) return;
-    window.__spotifyApiLoading = true;
-    window.onSpotifyIframeApiReady = (IFrameAPI) => { api = IFrameAPI; if (wanted) make(wanted); };
-    document.head.append(h('script', { src: 'https://open.spotify.com/embed/iframe-api/v1', async: true }));
+    spotifyApi().then((a) => { api = a; if (wanted) make(wanted); });
   }
   const titles = new Map();
   async function titleOf(uri) {
@@ -276,11 +282,14 @@ function createRadio({ mount, onState, onNeedLink }) {
   function make(id) {
     const uri = `spotify:playlist:${id}`;
     if (ctl) { ctl.loadUri(uri); loaded = id; return; }
+    if (making) return; // the player is on its way; it loads `wanted` when it's ready
+    making = true;
     const el = h('div');
     mount.replaceChildren(el);
     api.createController(el, { uri, width: '100%', height: '100%' }, (c) => {
       ctl = c;
       loaded = id;
+      if (wanted && wanted !== id) { c.loadUri(`spotify:playlist:${wanted}`); loaded = wanted; }
       c.addListener('ready', () => { st.ready = true; emit(); });
       c.addListener('playback_update', async (e) => {
         const d = e.data ?? {};
@@ -297,11 +306,13 @@ function createRadio({ mount, onState, onNeedLink }) {
       if (id === loaded) return;
       wanted = id;
       emit();
-      loadApi();
       if (api) make(id);
+      else loadApi();
     },
     toggle() { if (!ctl) { onNeedLink(); return; } ctl.togglePlay(); },
     pause() { if (ctl && st.playing) ctl.pause(); },
+    play() { if (ctl && !st.playing) ctl.resume(); },
+    get loaded() { return loaded; },
     restart() { if (ctl) ctl.seek(0); },
     next() { if (ctl && st.duration) ctl.seek(Math.max(0, Math.floor(st.duration / 1000) - 1)); },
   };

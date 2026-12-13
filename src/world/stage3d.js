@@ -80,6 +80,9 @@ export function createWorldStage3D({ stage, rig, view, world }) {
   let saved = null; // camera pose from Case mode
   let boombox = null;
   let boomboxLoading = null;
+  // The Preview page puts the case and the player into its own frames instead of the page's
+  // modules: rects(type) → { rect (screen px), fill } or null (not shown).
+  let rects = null;
 
   function loadBoombox() {
     boomboxLoading ??= new GLTFLoader().loadAsync(BOOMBOX_URL).then((gltf) => {
@@ -110,16 +113,17 @@ export function createWorldStage3D({ stage, rig, view, world }) {
   }
 
   function place(type, objSize) {
-    const mod = world.modules.find((m) => m.type === type);
     const holder = holders[type];
-    const rect = mod && view.bodyRect(mod.id);
+    let rect, fillOverride = null;
+    if (rects) { const r = rects(type); rect = r?.rect; fillOverride = r?.fill ?? null; }
+    else { const mod = world.modules.find((m) => m.type === type); rect = mod && view.bodyRect(mod.id); }
     if (!rect || rect.width < 4 || !objSize) { holder.visible = false; return; }
     const { x, y, k } = toWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
     holder.visible = true;
     // an open case is wider (the lid swings out to the left): fit that, and keep it centred
     const open = type === 'display' ? Math.min(1, rig.lidDeg / 90) : 0;
     const w = objSize.x * (1 + 0.75 * open);
-    const fill = type === 'display' ? 0.9 : 0.8; // the case a little larger, so its disc reads at the player's scale
+    const fill = fillOverride ?? (type === 'display' ? 0.9 : 0.8); // the case a little larger, so its disc reads at the player's scale
     const s = Math.min((rect.width * fill * k) / w, (rect.height * fill * k) / objSize.y);
     holder.position.set(x + (objSize.x * 0.6 * open * s) / 2, y, 0);
     holder.scale.setScalar(s);
@@ -158,7 +162,7 @@ export function createWorldStage3D({ stage, rig, view, world }) {
     stage.camera.lookAt(0, 0, 0);
     for (const sp of Object.values(spin)) { sp.yaw += sp.v * dt; sp.v *= Math.pow(0.04, dt); }
     place('display', CASE_SIZE);
-    if (world.modules.some((m) => m.type === 'boombox')) {
+    if (rects ? !!rects('boombox') : world.modules.some((m) => m.type === 'boombox')) {
       if (!boombox) loadBoombox();
       place('boombox', boombox?.userData.size);
     } else holders.boombox.visible = false;
@@ -201,6 +205,10 @@ export function createWorldStage3D({ stage, rig, view, world }) {
     },
     holders,
     loadBoombox,
+    /** fn(type) → { rect, fill } | null, or null for the page's own modules. */
+    setRects(fn) { rects = fn; },
+    toWorld,
+    get usesRects() { return !!rects; },
     get boombox() { return boombox; },
     spin, // { display: { yaw, pitch, v }, boombox: … } (drag-to-spin state)
   };

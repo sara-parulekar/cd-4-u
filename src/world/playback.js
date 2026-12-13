@@ -149,7 +149,7 @@ export function createPlayback({ stage, rig, view, world, stage3d }) {
   });
 
   const wait = (s) => tw.wait(s);
-  const has = (type) => world.modules.some((m) => m.type === type);
+  const has = (type) => (stage3d.usesRects ? true : world.modules.some((m) => m.type === type));
   const modEl = (type) => { const m = world.modules.find((x) => x.type === type); return m ? view.elementOf(m.id) : null; };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -307,6 +307,68 @@ export function createPlayback({ stage, rig, view, world, stage3d }) {
     if (alive()) finish();
   }
 
+  /**
+   * Take the disc back out (the Preview page's eject): Eject presses, the door drops open, the disc
+   * rises out of the slot, flies back over to the open case and settles into its tray.
+   */
+  async function eject() {
+    const p = parts();
+    if (!p || !rig.discAway || rig.disc.parent !== p.spindle) { reset({ closeCase: false }); return; }
+    token++;
+    const my = token;
+    const alive = () => my === token;
+    tw.cancelAll();
+    playing = true;
+    for (const el of extras) el.remove();
+    extras.clear();
+    const disc = rig.disc;
+    if (reduced()) { reset({ closeCase: false }); await rig.ensure('lid-open'); playing = false; return; }
+    const caseOpen = rig.ensure('lid-open');
+    await press(p.eject);
+    if (!alive()) return;
+    if (clipModel) setClip(null);
+    await door(DOOR_OPEN, 0.6, (t) => ease.outBack(t, 1.1));
+    if (!alive()) return;
+    const s0 = spin;
+    await tw.tween({ duration: 0.7, ease: ease.inOutCubic, onUpdate: (k) => { disc.position.y = lerp(0, SLOT_ABOVE, k); spin = lerp(s0, 7, k); } });
+    if (!alive()) return;
+    setInPlayer(false);
+    document.body.classList.add('disc-flight');
+    stage.scene.attach(disc);
+    door(0, 0.5, ease.inCubic);
+    await caseOpen;
+    if (!alive()) return;
+    const from = { p: disc.position.clone(), q: disc.quaternion.clone(), s: disc.scale.x };
+    const tp = new THREE.Vector3(), tq = new THREE.Quaternion(), ts = new THREE.Vector3();
+    const target = () => {
+      rig.discDock.updateWorldMatrix(true, false);
+      rig.discDock.matrixWorld.decompose(tp, tq, ts);
+      return { pos: rig.discDock.localToWorld(new THREE.Vector3(0, 0, 0.4)), q: tq, s: ts.x };
+    };
+    await tw.tween({
+      duration: 1.4, ease: ease.inOutCubic,
+      onUpdate: (k) => {
+        const t = target();
+        disc.position.lerpVectors(from.p, t.pos, k);
+        disc.position.y += Math.sin(k * Math.PI) * 0.6;
+        disc.position.z += Math.sin(k * Math.PI) * 1.2;
+        disc.quaternion.slerpQuaternions(from.q, t.q, k);
+        disc.rotateY(-Math.sin(k * Math.PI) * 0.5);
+        disc.scale.setScalar(lerp(from.s, t.s, k) * (1 + Math.sin(k * Math.PI) * 0.15));
+        spin = lerp(7, 2, k);
+      },
+    });
+    if (!alive()) return;
+    rig.discDock.attach(disc);
+    const z0 = disc.position.z;
+    await tw.tween({ duration: 0.45, ease: ease.outCubic, onUpdate: (k) => { disc.position.z = lerp(z0, 0, k); spin = lerp(2, 0, k); } });
+    if (!alive()) return;
+    document.body.classList.remove('disc-flight');
+    spin = 0;
+    rig.takeBackDisc();
+    playing = false;
+  }
+
   /** Testing: the disc on the spindle with the door at angle a (radians), no animation. */
   async function pose(a, { clip = a === 0, y = 0 } = {}) {
     reset({ closeCase: false });
@@ -321,5 +383,5 @@ export function createPlayback({ stage, rig, view, world, stage3d }) {
     disc.position.y = y;
   }
 
-  return { play, reset, pose, setSpeed: (k) => { tw.speed = k; rig.setSpeed(k); }, get playing() { return playing; } };
+  return { play, reset, pose, eject, get inPlayer() { return inPlayer; }, setSpeed: (k) => { tw.speed = k; rig.setSpeed(k); }, get playing() { return playing; } };
 }

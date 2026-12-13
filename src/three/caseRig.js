@@ -282,6 +282,9 @@ export async function createCaseRig(stage, { glass = 'physical' } = {}) {
     ensure: (state, { flipped = false } = {}) => run(async () => {
       if (state === 'closed') { await steps.dockDisc(); await steps.closeLid(); }
       if (state === 'open') { await steps.dockDisc(); await steps.openLid(); }
+      // just the lid (the disc is elsewhere, e.g. in the Preview page's player)
+      if (state === 'lid-open') await steps.openLid();
+      if (state === 'lid-closed') await steps.closeLid();
       if (state === 'ejected') { await steps.openLid(); await steps.ejectDisc(); await steps.flip(flipped); }
     }),
     /** Hold the disc still for painting (true) or let it spin again (false). */
