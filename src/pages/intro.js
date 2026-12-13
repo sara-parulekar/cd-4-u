@@ -160,7 +160,7 @@ export function mountIntro({ draft, stage, glass }) {
   // ---------- inserting a burned cd ----------
   async function insert(file, at = null) {
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { say('that’s not a cd'); return; }
+    if (file.size > 5 * 1024 * 1024) { say('that’s not a cd'); return; } // a 2 MB mix + its header fits easily
     const res = readCdText(await file.text());
     if (res.error) { say(res.error === 'newer' ? 'this cd needs a newer player: reload the page' : 'that’s not a cd'); return; }
     // the mixtape's own disc label becomes the cd's face
@@ -222,8 +222,16 @@ export function mountIntro({ draft, stage, glass }) {
   picker.addEventListener('change', () => { insert(picker.files?.[0]); picker.value = ''; });
 
   // ---------- play ----------
+  // The mix is handed over in this tab's session storage, not the web address: addresses have
+  // length limits (Firefox ~1 MB, Safari possibly far less); the tab's storage holds a 2 MB mix.
+  function playCd(hash) {
+    try {
+      sessionStorage.setItem('cdr4u:play', hash);
+      location.href = `${location.origin}${location.pathname}?cd`;
+    } catch { location.hash = hash; } // storage unavailable: the old way, through the address
+  }
   play.addEventListener('click', () => {
-    if (cd) location.hash = cd.hash; // the page reloads as the mixtape, exactly like its link
+    if (cd) playCd(cd.hash); // the page reloads as the mixtape
     else if (draft) resolve('continue');
   });
 

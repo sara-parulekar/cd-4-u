@@ -31,6 +31,8 @@ import { createSendUI } from './sendUI.js';
 import { addHomeButton } from './artKit.js';
 import { downloadArt } from '../tape/artExport.js';
 import { cdFileName, cdFileText } from '../tape/cdFile.js';
+import { MAX_BYTES } from '../tape/limits.js';
+import { lookOp } from '../editor/scanLooks.js';
 import { createDiscModel } from '../three/discModel.js';
 import { DISC } from '../three/caseRig.js';
 import { STAGE_CIRCLE } from './caseArt.js';
@@ -69,8 +71,9 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
       chromeDrip: false, chromeSpikes: false,
       holoMode: 'line',
       sticker: 'star', stickerStyle: 'vinyl',
-      scan: null, scanRes: 64, scanMode: 'duo', scanDither: 'fs', scanContrast: 10, scanBrightness: 0, scanKnockout: true, scanSize: 360, scanRotate: 0,
-      scanLook: 'copy', scanLevel: 128, thresholdRes: 96, traceRes: 128, traceDetail: 55, traceBold: false, scanCells: 32, halftoneShape: 'dot', asciiInvert: false, cleanRes: 128, cleanQuality: 0.6,
+      // (image looks at higher resolution now that a mix travels as a file up to 2 MB, not a link)
+      scan: null, scanRes: 240, scanMode: 'duo', scanDither: 'fs', scanContrast: 10, scanBrightness: 0, scanKnockout: true, scanSize: 360, scanRotate: 0,
+      scanLook: 'copy', scanLevel: 128, thresholdRes: 512, traceRes: 512, traceDetail: 55, traceBold: false, scanCells: 64, halftoneShape: 'dot', asciiInvert: false, cleanRes: 1280, cleanQuality: 0.9, // photos keep 1280 px on their long side
       swooshFill: 'solid', swooshOutline: false, swooshDouble: false,
       airMode: 'spray', neonInline: true,
       pixelThick: false, pixelDither: false,
@@ -85,6 +88,9 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
   let tools = null;
   const text = createObjectController({ // text blocks + stickers: select, move, rotate, resize
     getOptions,
+    // the 2 MB hard limit: an image goes down only if the tape has room for it
+    fits: (opts) => !opts.scan || (lastReport?.total ?? 0) + compress(lookOp(opts.scan, { x: 0, y: 0 }, opts)).length <= MAX_BYTES,
+    onFull: () => caseUI?.tapeFull(),
     onSelect: (op) => {
       if (op?.t === 'tx') loadTextOptions(op);
       if (op?.t === 'st') loadStickerOptions(op);

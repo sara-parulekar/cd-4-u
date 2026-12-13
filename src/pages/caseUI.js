@@ -9,6 +9,7 @@
 //   .cp               the artboard: buttons under the frame, the two orbs (flat editor on the left,
 //                     tool preview on the right), the frame, the nav pills, the tape meter, live text
 //   .cp-hits          invisible buttons, each clipped to its button's visible outline
+import { MAX_BYTES, MAX_LABEL } from '../tape/limits.js';
 import { h } from '../ui/components.js';
 import { ART_W, ART_H, STATICS, BUTTONS, LEFT_ORB, RIGHT_ORB } from './caseArt.js';
 import { createFlatEditor } from '../editor/flatEditor.js';
@@ -41,7 +42,7 @@ const LABELS = {
   'act-open': 'Open the case', 'act-eject': 'Eject the disc', 'act-close': 'Close the case', 'act-idle': 'Idle float',
   'act-undo': 'Undo', 'act-redo': 'Redo', 'act-clear': 'Clear this surface',
   'nav-case': '01 case', 'nav-world': '02 build', 'nav-preview': '03 preview', 'nav-send': '04 send',
-  'meter-pill': 'Tape: how big the mixtape link is',
+  'meter-pill': 'Tape: how big the mixtape is',
 };
 
 // Each tool button holds a set of modes; clicking the tool again (or < >) steps through them.
@@ -368,14 +369,59 @@ export function createCaseUI(api) {
   prevK.addEventListener('click', () => step(-1));
   nextK.addEventListener('click', () => step(1));
 
+  /** Which pearl is lit: the preset the size is set to, or -1 for a custom size (or no sizes). */
   function sizeIndex() {
     const spec = sizeSpec(state.tool);
     if (!spec) return -1;
-    const v = spec.key ? O[spec.key] : O.sizes[state.tool];
-    let best = 0;
-    spec.sizes.forEach((s, i) => { if (Math.abs(s - v) < Math.abs(spec.sizes[best] - v)) best = i; });
-    return best;
+    const v = sizeNow(spec);
+    return spec.sizes.findIndex((x) => Math.abs(x - v) < 0.5);
   }
+  const sizeNow = (spec) => (spec.key ? O[spec.key] : O.sizes[state.tool]) ?? spec.sizes[1];
+
+  // ---------- a custom size: drag up / down (or scroll) on the brush preview in the right orb ----------
+  // up = bigger. Ranges a bit past the pearls both ways; the size shows in the orb while it changes.
+  const sizeTip = h('div', { class: 'cp-sizetip', 'aria-live': 'polite' });
+  rightOrb.append(sizeTip);
+  let tipTimer = 0;
+  const sizeRange = (spec) => [Math.max(1, Math.round(spec.sizes[0] / 3)), Math.round(spec.sizes[3] * 2)];
+  const canSize = () => !isTray() && !wheelOn && !!sizeSpec(state.tool);
+  function setCustomSize(v) {
+    const spec = sizeSpec(state.tool);
+    if (!spec) return;
+    const [lo, hi] = sizeRange(spec);
+    const n = Math.round(Math.min(hi, Math.max(lo, v)));
+    if (spec.key) O[spec.key] = n; else O.sizes[state.tool] = n;
+    sizeTip.textContent = `${n} px`;
+    sizeTip.classList.add('is-on');
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => sizeTip.classList.remove('is-on'), 900);
+    api.optionsChanged(); // a selected text / image resizes with it
+    refresh();
+  }
+  let sizeDrag = null, dragged = false;
+  prev.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !canSize()) return;
+    sizeDrag = { y: e.clientY, v0: sizeNow(sizeSpec(state.tool)), id: e.pointerId };
+    dragged = false;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!sizeDrag || e.pointerId !== sizeDrag.id) return;
+    const dy = sizeDrag.y - e.clientY; // up = bigger
+    if (!dragged && Math.abs(dy) < 4) return;
+    if (!dragged) { dragged = true; try { prev.setPointerCapture(e.pointerId); } catch {} }
+    setCustomSize(sizeDrag.v0 * Math.pow(1.015, dy));
+  });
+  const endDrag = () => { sizeDrag = null; };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  // a drag isn't a click (the photo preview opens the file picker on click, the fill preview fills)
+  prev.addEventListener('click', (e) => { if (dragged) { e.stopImmediatePropagation(); dragged = false; } }, true);
+  rightOrb.addEventListener('wheel', (e) => {
+    if (!canSize() || e.target === area) return;
+    e.preventDefault();
+    const steps = Math.max(-4, Math.min(4, -e.deltaY / 40)); // trackpads send many small steps, mice a few big ones
+    setCustomSize(sizeNow(sizeSpec(state.tool)) * Math.pow(1.06, steps));
+  }, { passive: false });
   function pickSize(i) {
     const spec = sizeSpec(state.tool);
     flashLabel('lbl-size');
@@ -452,7 +498,7 @@ export function createCaseUI(api) {
     if (!f) return;
     const url = URL.createObjectURL(f);
     const im = new Image();
-    im.onload = () => { scanSource = im; reprocess(); URL.revokeObjectURL(url); refresh(); };
+    im.onload = () => { scanSource = im; reprocess(); api.text.armImage?.(); URL.revokeObjectURL(url); refresh(); };
     im.src = url;
     file.value = '';
   });
@@ -516,7 +562,7 @@ export function createCaseUI(api) {
     // pearls (grey = selected)
     const si = tray ? -1 : sizeIndex();
     for (let i = 0; i < 4; i++) btns[`size-${i}`].on(i === si);
-    pearlDots.forEach((d, i) => { d.classList.toggle('is-dim', si < 0); d.classList.toggle('is-on', i === si); });
+    pearlDots.forEach((d, i) => { d.classList.toggle('is-dim', tray || !sizeSpec(state.tool)); d.classList.toggle('is-on', i === si); });
     markColours();
     // the orb
     const showText = !tray && !wheelOn && state.tool === 'text';
@@ -545,11 +591,11 @@ export function createCaseUI(api) {
     } else if (showPhoto) {
       drawPhotoPreview();
       modeLabel.textContent = m.label;
-      hint.textContent = O.scan ? scanText.toLowerCase() : 'click to choose an image';
+      hint.textContent = O.scan ? (scanText.toLowerCase() || 'click to stamp · shift-click picks one up') : 'click to choose an image';
     } else {
       drawBrushPreview();
       modeLabel.textContent = m.label;
-      hint.textContent = state.tool === 'fill' ? 'click here or the case to fill' : state.tool === 'stickers' ? 'click or drag on the case' : '';
+      hint.textContent = state.tool === 'fill' ? 'click here or the case to fill' : state.tool === 'stickers' ? 'click or drag on the case' : 'drag or scroll here to resize';
     }
     rightOrb.dataset.tool = state.tool;
   }
@@ -578,7 +624,6 @@ export function createCaseUI(api) {
   }
 
   // ---------- tape meter ----------
-  const MAX_BYTES = 1024 * 1024; // a burned cd holds up to 1 MB
   let lastReport = null;
   function setMeter(r) {
     lastReport = r;
@@ -587,15 +632,26 @@ export function createCaseUI(api) {
     meterFill.classList.toggle('is-empty', r.total <= 0);
     const full = r.total >= MAX_BYTES;
     btns['meter-pill'].on(full);
-    if (meterText) meterText.textContent = `${r.kb(r.total)} / 1 MB`;
-    btns['meter-pill'].hit.title = `${r.kb(r.total)} of 1 MB`;
+    if (meterText) meterText.textContent = `${r.kb(r.total)} / ${MAX_LABEL}`;
+    btns['meter-pill'].hit.title = `${r.kb(r.total)} of ${MAX_LABEL}`;
     meterPop.replaceChildren(
       h('b', {}, full ? 'tape is full' : 'tape'),
-      h('span', {}, `${r.kb(r.total)} of 1 MB. everything you make is packed into the burned cd.`),
+      h('span', {}, `${r.kb(r.total)} of ${MAX_LABEL}. everything you make is packed into the burned cd.`),
       ...r.parts.slice(0, 3).map((p) => h('span', { class: 'cp-pop__part' }, `${p.label.toLowerCase()} · ${r.kb(p.bytes)}`)),
     );
   }
   document.addEventListener('pointerdown', (e) => { if (!meterPop.hidden && !meterPop.contains(e.target) && e.target !== btns['meter-pill'].hit) meterPop.hidden = true; });
+  /** An image didn't fit on the tape (2 MB): say so, by the meter and in the orb. */
+  let fullTimer = 0;
+  function tapeFull() {
+    meterPop.replaceChildren(
+      h('b', {}, 'tape is full'),
+      h('span', {}, `that image won’t fit: a cd holds ${MAX_LABEL}. try a smaller look (photocopy, halftone), or remove something first.`));
+    meterPop.hidden = false;
+    hint.textContent = `no room on the tape (${MAX_LABEL})`;
+    clearTimeout(fullTimer);
+    fullTimer = setTimeout(() => { meterPop.hidden = true; refresh(); }, 4000);
+  }
 
   // ---------- undo / redo / clear availability ----------
   function refreshActions() {
@@ -614,6 +670,7 @@ export function createCaseUI(api) {
   return {
     root, bg, art, flat, overview,
     get idle() { return idle; },
+    tapeFull,
     refresh, refreshActions, setMeter, selectView,
     /** The editor picked a surface (from a button, or by clicking the 3D case). */
     surfaceChanged() {

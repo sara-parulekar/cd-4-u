@@ -24,7 +24,7 @@ const SAMPLE_NOTE = MODULE_TYPES.note.data.text;
 
 export const buildAsset = (name) => `${import.meta.env.BASE_URL}build/${name}`;
 const NOTE_MAX = 280;
-const MAX_BYTES = 1024 * 1024; // the tape meter: a burned cd holds up to 1 MB
+import { MAX_BYTES, MAX_LABEL } from '../tape/limits.js'; // the tape meter: a burned cd holds up to 2 MB
 
 const pct = (v, of) => `${(v / of) * 100}%`;
 function place(el, [x, y, w, hh]) {
@@ -209,10 +209,10 @@ export function createBuildUI(api) {
     meterFill.classList.toggle('is-empty', r.total <= 0);
     const full = r.total >= MAX_BYTES;
     meterBtn.normal.classList.toggle('bp-red', full);
-    if (meterText) meterText.textContent = `${r.kb(r.total)} / 1 MB`;
+    if (meterText) meterText.textContent = `${r.kb(r.total)} / ${MAX_LABEL}`;
     pop.replaceChildren(
       h('b', {}, full ? 'tape is full' : 'tape'),
-      h('span', {}, `${r.kb(r.total)} of 1 MB. everything you make is packed into the burned cd.`),
+      h('span', {}, `${r.kb(r.total)} of ${MAX_LABEL}. everything you make is packed into the burned cd.`),
       ...r.parts.slice(0, 3).map((p) => h('span', { class: 'cp-pop__part' }, `${p.label.toLowerCase()} · ${r.kb(p.bytes)}`)),
     );
   }

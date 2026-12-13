@@ -6,7 +6,7 @@ import { processImage, makeOp, opBytes, thresholdImage, traceImage, halftoneImag
 export const LOOKS = [['copy', 'Photocopy'], ['clean', 'Clean photo'], ['threshold', 'Threshold'], ['trace', 'Trace'], ['ascii', 'ASCII'], ['halftone', 'Halftone']];
 export const LOOK_HINTS = {
   copy: 'A dithered photocopy in 2–8 colours.',
-  clean: 'Real colours, kept small so it fits in the link. Uses the most space of any look.',
+  clean: 'Real colours. Uses the most space of any look.',
   threshold: 'Hard black and white, no dots. Bold and tiny.',
   trace: 'Only the edges, like a quick ink tracing. Pairs well with knocked-out paper.',
   ascii: 'The picture rebuilt from typed characters.',
@@ -15,9 +15,9 @@ export const LOOK_HINTS = {
 
 /** Default look settings (the Case editor keeps these in state.opts; the World keeps its own copy). */
 export const LOOK_DEFAULTS = {
-  scanLook: 'copy', scanRes: 64, scanMode: 'duo', scanDither: 'fs', scanContrast: 10, scanBrightness: 0, scanKnockout: true,
-  scanLevel: 128, thresholdRes: 96, traceRes: 128, traceDetail: 55, traceBold: false, scanCells: 32, halftoneShape: 'dot',
-  asciiInvert: false, cleanRes: 128, cleanQuality: 0.6,
+  scanLook: 'copy', scanRes: 160, scanMode: 'duo', scanDither: 'fs', scanContrast: 10, scanBrightness: 0, scanKnockout: true,
+  scanLevel: 128, thresholdRes: 320, traceRes: 384, traceDetail: 55, traceBold: false, scanCells: 64, halftoneShape: 'dot',
+  asciiInvert: false, cleanRes: 1280, cleanQuality: 0.9,
 };
 
 /** Turn an uploaded image into the chosen look. ink/paper are the two colours. */
@@ -71,13 +71,13 @@ export function lookControls(O, { reprocess, rerender }) {
   if (L === 'copy') settings.push(
     h('div', { class: 'c-label' }, 'Toner'), choice('scanMode', [['duo', '2-tone'], ['quad', '4-tone'], ['auto', '8 colour']], rerender),
     h('div', { class: 'c-label' }, 'Dither'), choice('scanDither', [['fs', 'Diffuse'], ['bayer', 'Ordered']]),
-    h('div', { class: 'c-label' }, 'Resolution'), choice('scanRes', [[32, '32'], [48, '48'], [64, '64'], [96, '96']]),
+    h('div', { class: 'c-label' }, 'Resolution'), choice('scanRes', [[96, '96'], [160, '160'], [240, '240'], [360, '360']]),
     sl('Contrast', 'scanContrast', -50, 60), sl('Brightness', 'scanBrightness', -50, 50), knock());
   if (L === 'clean') settings.push(
-    h('div', { class: 'c-label' }, 'Size'), choice('cleanRes', [[96, '96'], [128, '128'], [160, '160'], [200, '200']]),
+    h('div', { class: 'c-label' }, 'Size'), choice('cleanRes', [[256, '256'], [384, '384'], [640, '640'], [900, '900']]),
     sl('Quality', 'cleanQuality', 0.3, 0.9, 0.05, (v) => `${Math.round(v * 100)}%`));
   if (L === 'threshold') settings.push(
-    h('div', { class: 'c-label' }, 'Resolution'), choice('thresholdRes', [[48, '48'], [64, '64'], [96, '96'], [128, '128']]),
+    h('div', { class: 'c-label' }, 'Resolution'), choice('thresholdRes', [[128, '128'], [192, '192'], [320, '320'], [480, '480']]),
     sl('Cut-off', 'scanLevel', 20, 235), sl('Contrast', 'scanContrast', -50, 60), knock());
   if (L === 'trace') settings.push(
     h('div', { class: 'c-label' }, 'Resolution'), choice('traceRes', [[64, '64'], [96, '96'], [128, '128'], [160, '160']]),

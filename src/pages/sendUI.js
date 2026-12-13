@@ -13,7 +13,7 @@ import { cdFileText, cdFileName } from '../tape/cdFile.js';
 
 const SITE = 'https://sara-parulekar.github.io/cd-4-u/';
 const SUBJECT = 'a cd 4 u';
-const MAX_BYTES = 1024 * 1024;
+import { MAX_BYTES, MAX_LABEL } from '../tape/limits.js';
 const BURN_TIME = 3.6; // seconds
 const A_BALL = [875.25, 197.75]; // the A on the circle's edge: the ring starts there
 
@@ -133,6 +133,12 @@ export function createSendUI(api) {
   const about = () => world.modules.find((x) => x.type === 'about')?.data ?? {};
   function burn() {
     if (raf) return; // already burning
+    if (lastReport && lastReport.total > MAX_BYTES) { // the hard limit: too full to burn
+      step = 0; file = null; show(); setRing(0);
+      A.forEach((b) => b.on(false));
+      status.textContent = `tape is full: over ${MAX_LABEL}. remove something, then burn`;
+      return;
+    }
     cancelAnimationFrame(raf);
     step = 0;
     file = null;
@@ -212,10 +218,10 @@ export function createSendUI(api) {
     meterFill.classList.toggle('is-empty', rep.total <= 0);
     meterBtn.normal.classList.toggle('bp-red', rep.total >= MAX_BYTES);
     const t = text.el('sd-meter');
-    if (t) t.textContent = `${rep.kb(rep.total)} / 1 MB`;
+    if (t) t.textContent = `${rep.kb(rep.total)} / ${MAX_LABEL}`;
     meterPop.replaceChildren(
       h('b', {}, rep.total >= MAX_BYTES ? 'tape is full' : 'tape'),
-      h('span', {}, `${rep.kb(rep.total)} of 1 MB. everything you made is packed into the burned cd.`),
+      h('span', {}, `${rep.kb(rep.total)} of ${MAX_LABEL}. everything you made is packed into the burned cd.`),
       ...rep.parts.slice(0, 3).map((p) => h('span', { class: 'cp-pop__part' }, `${p.label.toLowerCase()} · ${rep.kb(p.bytes)}`)));
   }
   text.ready.then(() => { if (lastReport) setMeter(lastReport); });

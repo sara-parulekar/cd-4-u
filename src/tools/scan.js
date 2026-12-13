@@ -328,7 +328,7 @@ export function asciiImage(img, o) {
   return { kind: 'grid', look: 'as', gw, gh, lv: levelGrid(img, gw, gh, o) };
 }
 
-/** Clean photo: a small real-colour JPEG (the one look that keeps real colours). */
+/** Clean photo: a real-colour JPEG (the one look that keeps real colours). */
 export function cleanImage(img, o) {
   const [bw, bh] = sizeAt(img, o.res);
   const c = document.createElement('canvas');
@@ -427,6 +427,8 @@ export function replayPhoto(ctx, op, surface) {
   }
   const h = (op.w * op.bh) / op.bw;
   ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high'; // a big photo shrunk onto the case stays smooth, not jaggy
   ctx.translate(op.x, op.y);
   ctx.rotate(((op.a ?? 0) * Math.PI) / 180);
   ctx.drawImage(img, -op.w / 2, -h / 2, op.w, h);

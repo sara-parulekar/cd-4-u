@@ -82,7 +82,7 @@
         
 <text xmlns="http://www.w3.org/2000/svg" class="cls-7" transform="translate(932.54 72.13) scale(1.04 1)"><tspan x="0" y="0">04 send</tspan></text>
         
-<text id="sd-meter" class="cls-7" x="1265" y="832.2" text-anchor="middle">max file 1 MB</text>
+<text id="sd-meter" class="cls-7" x="1265" y="832.2" text-anchor="middle">max file 2 MB</text>
       
 <text class="cls-7" transform="translate(27.5 425.1) scale(1.04 1)"><tspan x="0" y="0">C</tspan></text>
 <text class="cls-7" transform="translate(61.6 577.6) scale(1.04 1)"><tspan x="0" y="0">B</tspan></text>

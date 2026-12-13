@@ -1,5 +1,6 @@
 // Entry point. Picks a page from the URL:
 //   /#v1~name~…  → a mixtape link: your friend's view
+//   /?cd         → a cd dropped on the intro (the mix waits in session storage): the same view
 //   /            → intro → the editor (Case → World → Preview → Send)
 //   /?skipintro  → straight into a new mixtape (handy while developing)
 //   /?rig        → Phase 2 case rig animation test
@@ -33,7 +34,9 @@ const home = `${location.origin}${location.pathname}`;
 // opening a different mixtape link in the same tab
 window.addEventListener('hashchange', () => location.reload());
 
-const link = parseHash(location.hash);
+// a cd dropped on the intro arrives as ?cd, its mix in this tab's session storage (stays there, so a reload replays it)
+const played = params.has('cd') ? (() => { try { return sessionStorage.getItem('cdr4u:play'); } catch { return null; } })() : null;
+const link = parseHash(location.hash) ?? (played ? parseHash(played) : null);
 
 if (params.has('debug')) {
   const { mountDebug } = await import('./pages/debug.js');

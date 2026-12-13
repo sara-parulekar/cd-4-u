@@ -3,7 +3,9 @@
 //
 //  Text:      click empty space → place a block · drag on empty space → place with a wrap width
 //  Stickers:  click empty space → drop a sticker (it tumbles and lands a little off, as before)
-//  Images:    click empty space → paste the current scan (then it's selected)
+//  Images:    a stamp: every click pastes the current image on top of everything (even on itself),
+//             and the new one is selected. Drag the selected one to move it (a click on it stamps
+//             again); Shift-click an older image to pick it back up. (No image chosen yet: clicks select.)
 //  All:       click an existing one → select it; the panel loads its settings for editing
 //             drag inside → move · ↔ handle → wrap width (text) / size (sticker, image)
 //             ↻ handle → rotate · × handle or Delete key → delete
@@ -14,6 +16,16 @@
 import { makeOp, bounds as textBounds, hit as textHit, layout } from '../tools/text.js';
 import { sticker } from '../tools/sticker.js';
 import { scanTool } from '../tools/scan.js';
+
+// Shift held: the Photo tool picks up an image instead of stamping a new one
+let shiftDown = false;
+if (typeof window !== 'undefined') {
+  const track = (e) => { shiftDown = e.shiftKey; };
+  window.addEventListener('keydown', track, true);
+  window.addEventListener('keyup', track, true);
+  window.addEventListener('pointerdown', track, true);
+  window.addEventListener('blur', () => { shiftDown = false; });
+}
 
 const TEXT_KEYS = ['s', 'f', 'z', 'c', 'k', 'a', 'r', 'al', 'lh', 'ls'];
 
@@ -85,7 +97,13 @@ for (const t of ['im', 'ht', 'as', 'ph']) ADAPTERS[t] = IMAGE;
 
 const TOOL_TYPES = { text: ['tx'], stickers: ['st'], image: ['im', 'ht', 'as', 'ph'] };
 
-export function createObjectController({ getOptions, onSelect }) {
+export function createObjectController({ getOptions, onSelect, fits = () => true, onFull = () => {} }) {
+  /** Paste the current image at pt, if the tape has room for it (2 MB hard limit). */
+  const stamp = (surface, pt) => {
+    const opts = getOptions();
+    if (!fits(opts)) { onFull(); return null; }
+    return scanTool.begin(surface, pt, opts);
+  };
   let sel = null; // { surface, i, before (op when this edit began) }
   let pendingTimer = 0;
   let placing = null; // { x0, y0, x1, y1 } while dragging out a new text block
@@ -176,6 +194,7 @@ export function createObjectController({ getOptions, onSelect }) {
         flush(); // a pending panel edit becomes its own undo step
         const cur = opOf();
         const hs = types.includes(cur?.t) ? handles(surface) : null;
+        // the selected one's handles come first (they stick out past its edges)
         if (hs) {
           const A = adapter(cur);
           if (near(pt, hs.del, hs.r)) { remove(); return null; }
@@ -184,19 +203,30 @@ export function createObjectController({ getOptions, onSelect }) {
             return { mode: 'width', surface, lx0: (pt.x - b.cx) * c - (pt.y - b.cy) * s, w0: b.w };
           }
           if (near(pt, hs.rotate, hs.r)) return { mode: 'rotate', surface, start: A.rotation(cur), a0: Math.atan2(pt.y - hs.box.cy, pt.x - hs.box.cx) };
-          if (A.hit(surface, cur, pt, hs.r * 0.5)) return { mode: 'move', surface, last: pt };
         }
-        // click an existing one (top-most first)
+        // images stamp: a click pastes a new copy on top, unless it's on the selected one (that moves)
+        // or Shift is held (that picks up the image under the pointer)
+        if (kind === 'image' && getOptions().scan && !shiftDown) {
+          const onSel = cur && types.includes(cur.t) && adapter(cur).hit(surface, cur, pt, hs ? hs.r * 0.5 : 4);
+          if (onSel) return { mode: 'move', surface, last: pt, start: pt, stamp: true }; // a drag moves it, a click stamps another on it
+          deselect();
+          const inner = stamp(surface, pt);
+          return inner ? { mode: 'paste', surface, inner } : null;
+        }
+        // click an existing one: the top-most one under the pointer wins (not the selected one
+        // underneath it). Clicking the selected one again just moves it
         for (let i = surface.ops.length - 1; i >= 0; i--) {
           const op = surface.ops[i];
-          if (types.includes(op.t) && ADAPTERS[op.t].hit(surface, op, pt)) {
-            select(surface, i);
+          if (!types.includes(op.t)) continue;
+          const isSel = sel && sel.surface === surface && sel.i === i;
+          if (ADAPTERS[op.t].hit(surface, op, pt, isSel && hs ? hs.r * 0.5 : 4)) {
+            if (!isSel) select(surface, i);
             return { mode: 'move', surface, last: pt };
           }
         }
         deselect();
         if (kind === 'image') { // paste the current scan, then select it for tweaking
-          const inner = scanTool.begin(surface, pt, getOptions());
+          const inner = stamp(surface, pt);
           return inner ? { mode: 'paste', surface, inner } : null;
         }
         if (kind === 'stickers') {
@@ -212,6 +242,8 @@ export function createObjectController({ getOptions, onSelect }) {
         if (session.mode === 'drop' || session.mode === 'paste' || !op) return;
         const A = adapter(op);
         if (session.mode === 'move') {
+          if (session.stamp && !session.moved && Math.hypot(pt.x - session.start.x, pt.y - session.start.y) < 4) return; // still a click
+          session.moved = true;
           const dx = pt.x - session.last.x, dy = pt.y - session.last.y;
           session.last = pt;
           update({ ...op, x: Math.round(op.x + dx), y: Math.round(op.y + dy) });
@@ -237,6 +269,13 @@ export function createObjectController({ getOptions, onSelect }) {
           select(s, s.ops.length - 1);
           return null;
         }
+        if (session.mode === 'move' && session.stamp && !session.moved) { // a click on the selected image: stamp a copy right there
+          const s = session.surface;
+          deselect();
+          const inner = stamp(s, session.start);
+          if (inner) { s.commit(inner.op); select(s, s.ops.length - 1); }
+          return null;
+        }
         if (session.mode !== 'place') { flush(); onSelect?.(opOf(), { sync: true }); return null; }
         const s = session.surface, p = placing;
         placing = null;
@@ -259,6 +298,8 @@ export function createObjectController({ getOptions, onSelect }) {
   return {
     toolFor,
     deselect,
+    /** (kept for callers: images always stamp now) */
+    armImage() {},
     remove,
     updateFromOptions,
     handles,
