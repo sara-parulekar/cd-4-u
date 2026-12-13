@@ -18,7 +18,7 @@ import { createWorldView, separate3D } from '../world/view.js';
 import { createWorldStage3D } from '../world/stage3d.js';
 import { createWorldPanels } from '../world/panels.js';
 import { applyCursor, sparkleTrail } from '../world/extras.js';
-import { serialize, deserialize, compress, sizeReport } from '../tape/tape.js';
+import { serialize, deserialize, compress, sizeReport, packedSize } from '../tape/tape.js';
 import { writeDraft, clearDraft } from '../tape/draft.js';
 import { preloadPhotos } from '../tools/scan.js';
 import { createPlayback } from '../world/playback.js';
@@ -89,7 +89,7 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
   const text = createObjectController({ // text blocks + stickers: select, move, rotate, resize
     getOptions,
     // the 2 MB hard limit: an image goes down only if the tape has room for it
-    fits: (opts) => !opts.scan || (lastReport?.total ?? 0) + compress(lookOp(opts.scan, { x: 0, y: 0 }, opts)).length <= MAX_BYTES,
+    fits: (opts) => !opts.scan || (lastReport?.total ?? 0) + packedSize(lookOp(opts.scan, { x: 0, y: 0 }, opts)) <= MAX_BYTES,
     onFull: () => caseUI?.tapeFull(),
     onSelect: (op) => {
       if (op?.t === 'tx') loadTextOptions(op);
@@ -602,10 +602,9 @@ export async function mountEditor({ app, stage, status, params, stepper, meter, 
     const json = JSON.stringify(data);
     if (json === lastJson && !force) return;
     lastJson = json;
-    const packed = compress(data);
     if (saving && json !== sentJson) {
       if (json === blankJson) clearDraft();
-      else writeDraft(packed, world.playlist?.title || world.title || '');
+      else writeDraft(json, world.playlist?.title || world.title || ''); // (plain JSON: no slow compressing here)
     }
     lastReport = sizeReport(data);
     meter?.set(lastReport);

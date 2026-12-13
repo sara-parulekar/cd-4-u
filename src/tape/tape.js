@@ -92,10 +92,33 @@ const kb = (b) => `${(b / 1024).toFixed(1)} KB`;
 const LOOK_NAMES = { ph: 'a Clean photo', im: 'a Photocopy / Threshold / Trace', ht: 'a Halftone', as: 'an ASCII picture' };
 const SURFACE_NAMES = { front: 'case front', inside: 'inside cover', back: 'back insert', spineL: 'left spine', spineR: 'right spine', disc: 'disc', under: 'disc underside' };
 
+// Sizing has to be cheap: it runs after every change. Compressing a whole mix with photos in it
+// takes seconds, so photos (their JPEG text, 'j') are sized once each and remembered, and only the
+// rest (strokes, text, settings: small) is compressed each time. Each photo is counted once, however
+// many copies are stamped (the real compression stores repeats almost for free too).
+const PHOTO_SIZES = new Map(); // jpeg text → compressed length
+const photoSize = (j) => {
+  let n = PHOTO_SIZES.get(j);
+  if (n == null) {
+    n = LZ.compressToEncodedURIComponent(JSON.stringify(j)).length;
+    if (PHOTO_SIZES.size > 80) PHOTO_SIZES.delete(PHOTO_SIZES.keys().next().value);
+    PHOTO_SIZES.set(j, n);
+  }
+  return n;
+};
+/** About the compressed length of obj (what compress(obj).length would be), quickly. */
+export function packedSize(obj) {
+  const photos = new Set();
+  const json = JSON.stringify(obj, (k, v) => (k === 'j' && typeof v === 'string' && v.length > 2000 ? (photos.add(v), '') : v));
+  let n = LZ.compressToEncodedURIComponent(json ?? '').length;
+  for (const j of photos) n += photoSize(j);
+  return n;
+}
+
 export function sizeReport(data) {
-  const total = compress(data).length;
+  const total = packedSize(data);
   const parts = [];
-  const add = (label, obj, tip) => parts.push({ label, raw: compress(obj).length, tip });
+  const add = (label, obj, tip) => parts.push({ label, raw: packedSize(obj), tip });
   for (const [id, ops] of Object.entries(data.c.s)) {
     const photos = ops.filter((o) => o.t === 'ph').length;
     add(`The ${SURFACE_NAMES[id] ?? id} (${ops.length} mark${ops.length === 1 ? '' : 's'})`, ops,
@@ -114,7 +137,7 @@ export function sizeReport(data) {
   });
   // the rest of the world (modules, text, style)
   const rest = { ...w, bg: { ...w.bg, img: undefined }, modules: w.modules.map((m) => (m.type === 'photos' ? { ...m, data: { ...m.data, items: [] } } : m)) };
-  parts.push({ label: 'The world page (modules, text, style)', raw: compress(rest).length, tip: '' });
+  parts.push({ label: 'The world page (modules, text, style)', raw: packedSize(rest), tip: '' });
   // separate compression costs a little extra each: scale so the parts add up to the total
   const sum = parts.reduce((a, p) => a + p.raw, 0) || 1;
   for (const p of parts) p.bytes = Math.round((p.raw / sum) * total);

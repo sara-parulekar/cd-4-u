@@ -12,7 +12,7 @@ import { mountBackdrop, h } from './ui/components.js';
 import { mountTopbar } from './ui/topbar.js';
 import { createStage } from './three/stage.js';
 import { parseHash, decompress } from './tape/tape.js';
-import { readDraft, clearDraft } from './tape/draft.js';
+import { readDraft, clearDraft, draftData } from './tape/draft.js';
 import { mountDesktopGate } from './gate.js';
 import './styles/intro-player.css';
 import './styles/case-player.css';
@@ -80,7 +80,7 @@ if (params.has('debug')) {
     intro.ready();
     const choice = await intro.choice;
     if (choice === 'continue' && draft) {
-      const data = decompress(draft.d);
+      const data = draftData(draft, decompress);
       if (data) await ed.loadTape(data);
     } else clearDraft();
     intro.close();

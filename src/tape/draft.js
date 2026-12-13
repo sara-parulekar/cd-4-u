@@ -2,15 +2,22 @@
 // Cleared (well, marked sent) once the link is copied or opened on the Send page.
 const KEY = 'cdr4u:draft';
 
+// Saved as plain JSON ('j'), not compressed: compressing a mix with photos after every change froze
+// the page for seconds. Older drafts were compressed ('d'); both still load (draftData).
 export function readDraft() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    return d && typeof d.d === 'string' ? d : null;
+    return d && (typeof d.d === 'string' || typeof d.j === 'string') ? d : null;
   } catch { return null; }
 }
 
-export function writeDraft(packed, name) {
-  try { localStorage.setItem(KEY, JSON.stringify({ d: packed, n: name ?? '', t: Date.now() })); return true; } catch { return false; }
+/** The saved mixtape's data, from either kind of draft. */
+export function draftData(draft, decompress) {
+  try { return draft.j ? JSON.parse(draft.j) : decompress(draft.d); } catch { return null; }
+}
+
+export function writeDraft(json, name) {
+  try { localStorage.setItem(KEY, JSON.stringify({ j: json, n: name ?? '', t: Date.now() })); return true; } catch { return false; }
 }
 
 export function clearDraft() {
