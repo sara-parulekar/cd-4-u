@@ -30,6 +30,9 @@ const stage = createStage(document.getElementById('viewport'));
 const { stepper, meter, status } = mountTopbar(app);
 const params = new URLSearchParams(location.search);
 const home = `${location.origin}${location.pathname}`;
+// the page is ready: show it (index.html keeps everything hidden while it starts up, so the old
+// interface doesn't flash first). A frame later, so the new page has drawn.
+const booted = () => requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('booting')));
 
 // opening a different mixtape link in the same tab
 window.addEventListener('hashchange', () => location.reload());
@@ -41,9 +44,11 @@ const link = parseHash(location.hash) ?? (played ? parseHash(played) : null);
 if (params.has('debug')) {
   const { mountDebug } = await import('./pages/debug.js');
   mountDebug({ app, stage, status, params });
+  booted();
 } else if (params.has('rig')) {
   const { mountRigPage } = await import('./pages/rig.js');
   mountRigPage({ app, stage, status, params });
+  booted();
 } else if (link) {
   // ---------- your friend's view ----------
   document.body.classList.add('friend');
@@ -54,11 +59,13 @@ if (params.has('debug')) {
         ? 'This mixtape was made with a newer version. Try reloading the page.'
         : 'This mixtape link looks broken or cut off. Ask your friend to copy it again.'),
       h('div', { class: 'intro__btns' }, h('a', { class: 'c-btn c-btn--blue intro__btn', href: home }, 'Burn your own')))));
+    booted();
   } else {
     const { mountEditor } = await import('./pages/editor.js');
     const ed = await mountEditor({ app, stage, status, params, friend: true });
     await ed.loadTape(link.data);
     ed.setStep('preview'); // the Preview page, without build / send: "click to make a new mix" leads home
+    booted();
   }
 } else {
   // ---------- intro → editor ----------
@@ -76,6 +83,7 @@ if (params.has('debug')) {
       location.href = home;
     },
   });
+  booted();
   if (intro) {
     intro.ready();
     const choice = await intro.choice;

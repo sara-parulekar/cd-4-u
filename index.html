@@ -8,8 +8,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Alien+Block&family=Astloch:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Doto:wght@100..900&family=Estonia&family=Michroma&family=Miss+Fajardose&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Rye&family=Sixtyfour&family=Stick+No+Bills:wght@200..800&family=UnifrakturMaguntia&family=Xanh+Mono:ital@0;1&family=Share+Tech+Mono&family=Silkscreen&display=swap" rel="stylesheet" />
+    <style>
+      /* While the page is starting up, show only the dark background: the old interface parts are
+         built first and then hidden by the new pages, and without this they flash on screen.
+         main.js removes "booting" once the right page is ready. */
+      html, body { background: #01081c; }
+      body.booting > * { visibility: hidden !important; }
+    </style>
   </head>
-  <body>
+  <body class="booting">
+    <script>setTimeout(() => document.body.classList.remove('booting'), 10000); /* never stay blank */</script>
     <div id="viewport"></div>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
